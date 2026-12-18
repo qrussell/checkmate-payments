@@ -1,0 +1,598 @@
+# Copyright (C) 2026 Cielo Cloud Plugins
+# This file is distributed under the GPL v2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: CheckMate Payments 0.1.0-beta.1\n"
+"Report-Msgid-Bugs-To: https://github.com/qrussell/checkmate-payments/issues\n"
+"POT-Creation-Date: 2026-12-18T05:22:05+00:00\n"
+"PO-Revision-Date: 2026-12-18 05:22+0000\n"
+"Last-Translator: Cielo Cloud Plugins\n"
+"Language-Team: Spanish\n"
+"Language: es_MX\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Domain: checkmate-payments\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Plugin Name of the plugin
+#: checkmate-payments.php:3
+msgid "CheckMate Payments"
+msgstr "CheckMate Payments"
+
+#. Plugin URI of the plugin
+#: checkmate-payments.php:4
+msgid "https://checkmate.cielocloud.org/"
+msgstr "https://checkmate.cielocloud.org/"
+
+#. Description of the plugin
+#: checkmate-payments.php:5
+msgid ""
+"Take payment when people register for a CheckMate activity: Stripe, PayPal, "
+"Square, Authorize.net, Braintree, Mollie or Razorpay, or a Pay button for "
+"Tithe.ly, Pushpay or any giving page, with a staff Paid tick. An add-on for "
+"CheckMate."
+msgstr ""
+"Cobra cuando las personas se inscriben en una actividad de CheckMate: "
+"Stripe, PayPal, Square, Authorize.net, Braintree, Mollie o Razorpay, o un "
+"botón Pagar para Tithe.ly, Pushpay o cualquier página de donaciones, con una "
+"casilla Pagado para el personal. Un complemento para CheckMate."
+
+#. Author of the plugin
+#: checkmate-payments.php:10
+msgid "Cielo Cloud Plugins"
+msgstr "Cielo Cloud Plugins"
+
+#. Author URI of the plugin
+#: checkmate-payments.php:11
+msgid "https://cielocloud.org/"
+msgstr "https://cielocloud.org/"
+
+#: checkmate-payments.php:78
+msgid ""
+"CheckMate Payments needs the CheckMate plugin. Install and activate "
+"CheckMate to use it."
+msgstr ""
+"CheckMate Payments necesita el plugin CheckMate. Instala y activa CheckMate "
+"para usarlo."
+
+#: includes/checkout.php:134
+msgid "Payment received. Thank you!"
+msgstr "Pago recibido. ¡Gracias!"
+
+#: includes/checkout.php:140
+msgid "Payment was not finished. You can try again."
+msgstr "El pago no se completó. Puedes intentarlo de nuevo."
+
+#: includes/checkout.php:142
+msgid ""
+"The payment page could not be opened. Please try again in a few minutes, or "
+"ask the organizers."
+msgstr ""
+"No se pudo abrir la página de pago. Inténtalo de nuevo en unos minutos o "
+"pregunta a los organizadores."
+
+#: includes/checkout.php:144
+msgid ""
+"We have not had word of your payment yet. If you paid, it shows here within "
+"a few minutes; reload this page."
+msgstr ""
+"Todavía no tenemos noticia de tu pago. Si pagaste, aparecerá aquí en unos "
+"minutos; vuelve a cargar esta página."
+
+#: includes/checkout.php:146 includes/payments.php:335
+msgid "Payment"
+msgstr "Pago"
+
+#. translators: 1: total, 2: number of people, 3: price per person
+#: includes/checkout.php:152
+#, php-format
+msgid "%1$s (%2$d × %3$s)"
+msgstr "%1$s (%2$d × %3$s)"
+
+#: includes/checkout.php:172 includes/gateways/class-chkm-pay-mollie.php:33
+#: includes/gateways/class-chkm-pay-razorpay.php:33
+msgid "Pay now"
+msgstr "Pagar ahora"
+
+#. translators: %s: confirmation code
+#: includes/checkout.php:180
+#, php-format
+msgid ""
+"Opens the payment page in a new tab. If it asks for a note, add your "
+"confirmation code %s. Staff mark your registration paid once the payment "
+"comes in."
+msgstr ""
+"Abre la página de pago en una pestaña nueva. Si pide una nota, agrega tu "
+"código de confirmación %s. El personal marca tu inscripción como pagada "
+"cuando llega el pago."
+
+#: includes/checkout.php:234
+msgid "This registration link is no longer valid."
+msgstr "Este enlace de inscripción ya no es válido."
+
+#. translators: %s: payment provider
+#: includes/checkout.php:280
+#, php-format
+msgid "Opening %s…"
+msgstr "Abriendo %s…"
+
+#: includes/checkout.php:284
+#: includes/gateways/class-chkm-pay-authorizenet.php:115
+msgid "Continue"
+msgstr "Continuar"
+
+#. translators: 1: amount, 2: confirmation code
+#: includes/checkout.php:305
+#, php-format
+msgid "Pay %1$s for registration %2$s."
+msgstr "Paga %1$s por la inscripción %2$s."
+
+#. translators: %s: amount
+#: includes/checkout.php:311
+#, php-format
+msgid "Pay %s"
+msgstr "Pagar %s"
+
+#. translators: %s: amount
+#: includes/checkout.php:312
+#: includes/gateways/class-chkm-pay-authorizenet.php:117
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: includes/checkout.php:316
+msgid "The payment form could not load. Please try again."
+msgstr "No se pudo cargar el formulario de pago. Inténtalo de nuevo."
+
+#. translators: %s: payment provider
+#: includes/class-chkm-pay-gateway.php:78
+#, php-format
+msgid "Pay with %s"
+msgstr "Pagar con %s"
+
+#. translators: %s: payment provider
+#: includes/class-chkm-pay-gateway.php:88
+#, php-format
+msgid "You pay on %s's secure page, then come back here."
+msgstr "Pagas en la página segura de %s y luego vuelves aquí."
+
+#. translators: %d: HTTP status code
+#: includes/gateways.php:106
+#, php-format
+msgid "The provider answered with status %d."
+msgstr "El proveedor respondió con el estado %d."
+
+#: includes/gateways/class-chkm-pay-authorizenet.php:29
+msgid "Authorize.net: card or eCheck, marked paid automatically"
+msgstr "Authorize.net: tarjeta o eCheck, se marca como pagado automáticamente"
+
+#: includes/gateways/class-chkm-pay-authorizenet.php:34
+#: includes/gateways/class-chkm-pay-braintree.php:37
+#: includes/gateways/class-chkm-pay-square.php:36
+#: includes/gateways/class-chkm-pay-stripe.php:33
+msgid "Pay by card"
+msgstr "Pagar con tarjeta"
+
+#: includes/gateways/class-chkm-pay-authorizenet.php:41
+msgid "API Login ID"
+msgstr "API Login ID"
+
+#: includes/gateways/class-chkm-pay-authorizenet.php:46
+msgid "Transaction key"
+msgstr "Clave de transacción"
+
+#: includes/gateways/class-chkm-pay-authorizenet.php:48
+msgid ""
+"In the Merchant Interface: Account → Settings → API Credentials & Keys. "
+"Transaction Details API must be on (Account → Settings → Transaction Details "
+"API) so payments can be checked."
+msgstr ""
+"En Merchant Interface: Account → Settings → API Credentials & Keys. "
+"Transaction Details API debe estar activado (Account → Settings → "
+"Transaction Details API) para poder comprobar los pagos."
+
+#: includes/gateways/class-chkm-pay-authorizenet.php:52
+#: includes/gateways/class-chkm-pay-braintree.php:65
+#: includes/gateways/class-chkm-pay-paypal.php:46
+#: includes/gateways/class-chkm-pay-square.php:55
+msgid "Sandbox (test payments only)"
+msgstr "Sandbox (solo pagos de prueba)"
+
+#: includes/gateways/class-chkm-pay-authorizenet.php:143
+msgid "Pay"
+msgstr "Pagar"
+
+#: includes/gateways/class-chkm-pay-braintree.php:32
+msgid "Braintree: card, PayPal or Venmo, marked paid automatically"
+msgstr ""
+"Braintree: tarjeta, PayPal o Venmo, se marca como pagado automáticamente"
+
+#: includes/gateways/class-chkm-pay-braintree.php:42
+msgid ""
+"Your card details go straight to Braintree, our secure payment provider."
+msgstr ""
+"Los datos de tu tarjeta van directamente a Braintree, nuestro proveedor de "
+"pagos seguro."
+
+#: includes/gateways/class-chkm-pay-braintree.php:49
+msgid "Public key"
+msgstr "Clave pública"
+
+#: includes/gateways/class-chkm-pay-braintree.php:54
+msgid "Private key"
+msgstr "Clave privada"
+
+#: includes/gateways/class-chkm-pay-braintree.php:56
+msgid "In the Braintree Control Panel: Settings → API → API Keys."
+msgstr "En el Control Panel de Braintree: Settings → API → API Keys."
+
+#: includes/gateways/class-chkm-pay-braintree.php:60
+msgid "Merchant account ID (optional)"
+msgstr "ID de cuenta de comerciante (opcional)"
+
+#: includes/gateways/class-chkm-pay-braintree.php:62
+msgid ""
+"Only when your account has several, e.g. one per currency. Empty uses the "
+"default one, which sets the currency."
+msgstr ""
+"Solo si tu cuenta tiene varias, por ejemplo una por moneda. Vacío usa la "
+"predeterminada, que fija la moneda."
+
+#: includes/gateways/class-chkm-pay-braintree.php:123
+msgid "Braintree did not answer."
+msgstr "Braintree no respondió."
+
+#: includes/gateways/class-chkm-pay-braintree.php:164
+msgid "The payment was declined."
+msgstr "El pago fue rechazado."
+
+#: includes/gateways/class-chkm-pay-mollie.php:28
+msgid ""
+"Mollie: iDEAL, Bancontact, card and other European methods, marked paid "
+"automatically"
+msgstr ""
+"Mollie: iDEAL, Bancontact, tarjeta y otros métodos europeos, se marca como "
+"pagado automáticamente"
+
+#: includes/gateways/class-chkm-pay-mollie.php:40
+msgid "API key"
+msgstr "Clave API"
+
+#: includes/gateways/class-chkm-pay-mollie.php:42
+msgid ""
+"In the Mollie Dashboard: Developers → API keys. A test key (test_…) takes "
+"test payments only."
+msgstr ""
+"En el Dashboard de Mollie: Developers → API keys. Una clave de prueba "
+"(test_…) solo acepta pagos de prueba."
+
+#: includes/gateways/class-chkm-pay-paypal.php:28
+msgid "PayPal: PayPal, Venmo or card, marked paid automatically"
+msgstr "PayPal: PayPal, Venmo o tarjeta, se marca pagado automáticamente"
+
+#: includes/gateways/class-chkm-pay-paypal.php:35
+msgid "Client ID"
+msgstr "Client ID"
+
+#: includes/gateways/class-chkm-pay-paypal.php:40
+msgid "Secret"
+msgstr "Secret"
+
+#: includes/gateways/class-chkm-pay-paypal.php:42
+msgid ""
+"In the PayPal Developer Dashboard: Apps & Credentials → Create App (a "
+"Business account), then copy its Client ID and Secret."
+msgstr ""
+"En el PayPal Developer Dashboard: Apps & Credentials → Create App (una "
+"cuenta Business), y copia su Client ID y Secret."
+
+#: includes/gateways/class-chkm-pay-razorpay.php:28
+msgid "Razorpay: UPI, card, netbanking and wallets, marked paid automatically"
+msgstr ""
+"Razorpay: UPI, tarjeta, banca en línea y monederos, se marca como pagado "
+"automáticamente"
+
+#: includes/gateways/class-chkm-pay-razorpay.php:40
+msgid "Key ID"
+msgstr "Key ID"
+
+#: includes/gateways/class-chkm-pay-razorpay.php:45
+msgid "Key secret"
+msgstr "Key secret"
+
+#: includes/gateways/class-chkm-pay-razorpay.php:47
+msgid ""
+"In the Razorpay Dashboard: Account & Settings → API keys. Test mode keys "
+"(rzp_test_…) take test payments only."
+msgstr ""
+"En el Dashboard de Razorpay: Account & Settings → API keys. Las claves de "
+"modo de prueba (rzp_test_…) solo aceptan pagos de prueba."
+
+#: includes/gateways/class-chkm-pay-square.php:31
+msgid ""
+"Square: card, Apple Pay, Google Pay and Cash App Pay, marked paid "
+"automatically"
+msgstr ""
+"Square: tarjeta, Apple Pay, Google Pay y Cash App Pay, se marca como pagado "
+"automáticamente"
+
+#: includes/gateways/class-chkm-pay-square.php:43
+msgid "Access token"
+msgstr "Token de acceso"
+
+#: includes/gateways/class-chkm-pay-square.php:45
+msgid ""
+"In the Square Developer Console: your application → Credentials. Use the "
+"Sandbox access token with Sandbox ticked to try it first."
+msgstr ""
+"En Square Developer Console: tu aplicación → Credentials. Usa el token de "
+"acceso de Sandbox con Sandbox marcado para probarlo primero."
+
+#: includes/gateways/class-chkm-pay-square.php:49
+msgid "Location ID"
+msgstr "ID de ubicación"
+
+#: includes/gateways/class-chkm-pay-square.php:51
+msgid ""
+"In the Square Developer Console: Locations. Payments go to this location."
+msgstr ""
+"En Square Developer Console: Locations. Los pagos van a esta ubicación."
+
+#: includes/gateways/class-chkm-pay-stripe.php:28
+msgid "Stripe: card, Apple Pay and Google Pay, marked paid automatically"
+msgstr ""
+"Stripe: tarjeta, Apple Pay y Google Pay, se marca pagado automáticamente"
+
+#: includes/gateways/class-chkm-pay-stripe.php:40
+msgid "Secret key"
+msgstr "Clave secreta"
+
+#: includes/gateways/class-chkm-pay-stripe.php:42
+msgid ""
+"In Stripe: Developers → API keys. A restricted key needs write access to "
+"Checkout Sessions. Use a test key (sk_test_…) to try it first."
+msgstr ""
+"En Stripe: Developers → API keys. Una clave restringida necesita permiso de "
+"escritura en Checkout Sessions. Usa primero una clave de prueba (sk_test_…)."
+
+#: includes/gateways/class-chkm-pay-stripe.php:46
+msgid "Webhook signing secret (recommended)"
+msgstr "Secreto de firma del webhook (recomendado)"
+
+#. translators: %s: webhook address
+#: includes/gateways/class-chkm-pay-stripe.php:50
+#, php-format
+msgid ""
+"So a payment is marked even when someone closes the page before coming back: "
+"in Stripe, Developers → Webhooks → Add endpoint, address %s, event checkout."
+"session.completed. Then paste its signing secret here."
+msgstr ""
+"Para que un pago se marque aunque alguien cierre la página antes de volver: "
+"en Stripe, Developers → Webhooks → Add endpoint, dirección %s, evento "
+"checkout.session.completed. Luego pega aquí su secreto de firma."
+
+#. translators: %s: Tithe.ly or Pushpay
+#: includes/payments.php:82 includes/settings.php:49
+#, php-format
+msgid "Give with %s"
+msgstr "Donar con %s"
+
+#: includes/payments.php:97
+msgid "Link to a payment page (staff tick Paid)"
+msgstr "Enlace a una página de pago (el personal marca Pagado)"
+
+#. translators: %s: Tithe.ly or Pushpay
+#: includes/payments.php:105
+#, php-format
+msgid "%s giving page from Settings (staff tick Paid)"
+msgstr "Página de donaciones de %s en Ajustes (el personal marca Pagado)"
+
+#: includes/payments.php:343
+msgid "Connect payment providers or set up giving buttons in Settings"
+msgstr "Conecta proveedores de pago o configura botones de donación en Ajustes"
+
+#: includes/payments.php:345
+msgid "Price per person"
+msgstr "Precio por persona"
+
+#: includes/payments.php:351
+msgid ""
+"Needed for online payment: each registration pays the price times its "
+"people. With a link or giving page it is shown and fills in {amount}. Leave "
+"empty for a free activity."
+msgstr ""
+"Necesario para el pago en línea: cada inscripción paga el precio por su "
+"número de personas. Con un enlace o una página de donaciones se muestra y "
+"completa {amount}. Déjalo vacío para una actividad gratuita."
+
+#: includes/payments.php:352
+msgid ""
+"Optional: shown to people who register, and fills in {amount} in a payment "
+"link."
+msgstr ""
+"Opcional: se muestra a quienes se inscriben y completa {amount} en un enlace "
+"de pago."
+
+#: includes/payments.php:359
+msgid "Payment page"
+msgstr "Página de pago"
+
+#: includes/payments.php:362
+msgid ""
+"For the first choice above: a link to your payment or giving page (Kindrid, "
+"Square, PayPal or any other). {amount} and {code} in the link are replaced "
+"with the amount due and the confirmation code. People who register get a Pay "
+"now button, and staff tick Paid on each registration once the payment comes "
+"in."
+msgstr ""
+"Para la primera opción de arriba: un enlace a tu página de pago o de "
+"donaciones (Kindrid, Square, PayPal u otra). {amount} y {code} en el enlace "
+"se reemplazan por el importe a pagar y el código de confirmación. Quienes se "
+"inscriben ven un botón Pagar ahora, y el personal marca Pagado en cada "
+"inscripción cuando llega el pago."
+
+#: includes/payments.php:363
+msgid "Payment note"
+msgstr "Nota de pago"
+
+#: includes/payments.php:364
+msgid "e.g. $25 per child. Choose the Camp fund."
+msgstr "p. ej. $25 por niño. Elige el fondo Campamento."
+
+#: includes/payments.php:365
+msgid ""
+"Optional. Shown above the Pay button: the amount, or which fund to choose."
+msgstr ""
+"Opcional. Se muestra encima del botón Pagar: el importe o qué fondo elegir."
+
+#: includes/payments.php:423
+msgid "Marked paid."
+msgstr "Marcado como pagado."
+
+#: includes/payments.php:424
+msgid "Marked not paid."
+msgstr "Marcado como no pagado."
+
+#: includes/payments.php:425
+msgid "Nothing changed."
+msgstr "No ha cambiado nada."
+
+#. translators: %d: confirmed registrations not marked paid
+#: includes/payments.php:449
+#, php-format
+msgid "Not paid yet: %d registration."
+msgid_plural "Not paid yet: %d registrations."
+msgstr[0] "Sin pagar todavía: %d inscripción."
+msgstr[1] "Sin pagar todavía: %d inscripciones."
+
+#: includes/payments.php:465 includes/payments.php:515
+#: includes/payments.php:589
+msgid "Paid"
+msgstr "Pagado"
+
+#. translators: 1: date, 2: Stripe, PayPal or another provider, 3: amount
+#: includes/payments.php:483
+#, php-format
+msgid "%1$s, %2$s %3$s"
+msgstr "%1$s, %2$s %3$s"
+
+#: includes/payments.php:517
+msgid "Not paid"
+msgstr "No pagado"
+
+#: includes/payments.php:517
+msgid "Mark paid"
+msgstr "Marcar pagado"
+
+#. translators: 1: amount, 2: link to the registration page
+#: includes/payments.php:571
+#, php-format
+msgid "Pay %1$s online: %2$s"
+msgstr "Paga %1$s en línea: %2$s"
+
+#. translators: 1: payment page link, 2: confirmation code
+#: includes/payments.php:574
+#, php-format
+msgid "Pay here: %1$s (if it asks for a note, add your code %2$s)"
+msgstr "Paga aquí: %1$s (si pide una nota, agrega tu código %2$s)"
+
+#: includes/payments.php:590
+msgid "Amount paid"
+msgstr "Importe pagado"
+
+#. translators: 1: confirmation code, 2: payment provider, 3: amount
+#: includes/payments.php:633
+#, php-format
+msgid "Registration %1$s was paid online with %2$s: %3$s."
+msgstr "La inscripción %1$s se pagó en línea con %2$s: %3$s."
+
+#. translators: %s: confirmation code
+#: includes/payments.php:636
+#, php-format
+msgid "Marked registration %s paid."
+msgstr "Marcó la inscripción %s como pagada."
+
+#. translators: %s: confirmation code
+#: includes/payments.php:639
+#, php-format
+msgid "Marked registration %s not paid."
+msgstr "Marcó la inscripción %s como no pagada."
+
+#. translators: 1: payment provider, 2: confirmation code, 3: the provider's error
+#: includes/payments.php:642
+#, php-format
+msgid "%1$s checkout for registration %2$s could not start: %3$s"
+msgstr "No se pudo iniciar el pago con %1$s de la inscripción %2$s: %3$s"
+
+#: includes/payments.php:644
+msgid "Changed the payment settings."
+msgstr "Cambió los ajustes de pago."
+
+#: includes/settings.php:19
+msgid "Payments"
+msgstr "Pagos"
+
+#: includes/settings.php:20
+msgid ""
+"From the CheckMate Payments add-on. Each paid activity then chooses how "
+"people pay: a link to any payment page, your Tithe.ly or Pushpay giving "
+"page, or a provider connected here, which marks registrations paid by "
+"itself. People pay on the provider's own secure page or fields: card numbers "
+"never reach this site. Refunds are made in the provider's dashboard."
+msgstr ""
+"Del complemento CheckMate Payments. Cada actividad de pago elige cómo se "
+"paga: un enlace a cualquier página de pago, tu página de donaciones de Tithe."
+"ly o Pushpay, o un proveedor conectado aquí, que marca las inscripciones "
+"como pagadas por sí solo. Se paga en la página o los campos seguros del "
+"propio proveedor: los números de tarjeta nunca llegan a este sitio. Los "
+"reembolsos se hacen en el panel del proveedor."
+
+#: includes/settings.php:22
+msgid "Payment settings saved."
+msgstr "Ajustes de pago guardados."
+
+#: includes/settings.php:29
+msgid "Currency"
+msgstr "Moneda"
+
+#: includes/settings.php:45
+msgid "Giving page link"
+msgstr "Enlace de la página de donaciones"
+
+#: includes/settings.php:47
+msgid "Button text"
+msgstr "Texto del botón"
+
+#. translators: %s: Tithe.ly or Pushpay
+#: includes/settings.php:55
+#, php-format
+msgid ""
+"Your %s giving page, for a Pay button on paid activities that choose it. Add "
+"{amount} or {code} where the page takes an amount or a note, and they are "
+"filled in for each registration. Staff tick Paid once the gift comes in."
+msgstr ""
+"Tu página de donaciones de %s, para un botón Pagar en las actividades de "
+"pago que la elijan. Agrega {amount} o {code} donde la página acepte un "
+"importe o una nota, y se completan para cada inscripción. El personal marca "
+"Pagado cuando llega la donación."
+
+#: includes/settings.php:69
+msgid "Connected"
+msgstr "Integrado"
+
+#: includes/settings.php:83
+msgid "Saved. Type to replace it."
+msgstr "Guardado. Escribe para reemplazarlo."
+
+#: includes/settings.php:85
+msgid "Remove"
+msgstr "Quitar"
+
+#: includes/settings.php:99
+msgid "Save payment settings"
+msgstr "Guardar ajustes de pago"
+
+#: includes/settings.php:144
+msgid "You do not have permission to do that."
+msgstr "No tienes permiso para hacer eso."

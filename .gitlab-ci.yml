@@ -1,0 +1,165 @@
+# Checks and builds CheckMate Payments on merge requests and every push to
+# main. On a version tag (v0.1.0) it also uploads the zip to the project's
+# package registry and creates the GitLab release. GitHub builds its own
+# release from the mirrored tag (see .github/workflows/release.yml). Both
+# publish bin/release-notes.sh, so the notes match. See docs/RELEASING.md.
+#
+# The browser tests run the add-on inside CheckMate. They clone CheckMate from
+# its public GitHub mirror at CORE_REF (default main), so a change that needs
+# a new CheckMate hook passes here once that CheckMate change is merged.
+
+stages:
+  - check
+  - build
+  - release
+
+variables:
+  PACKAGE_URL: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/checkmate-payments/${CI_COMMIT_TAG}/checkmate-payments.zip"
+  COMPOSER_ALLOW_SUPERUSER: "1"
+  COMPOSER_NO_INTERACTION: "1"
+  CORE_REPO: "https://github.com/qrussell/checkmate-checkin.git"
+  CORE_REF: "main"
+
+.on_mr_main_tags:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+/
+
+# Every PHP file must parse on the oldest supported (7.4) and a current PHP.
+php-syntax:
+  stage: check
+  extends: .on_mr_main_tags
+  image: php:${PHP}-cli
+  parallel:
+    matrix:
+      - PHP: ["7.4", "8.3"]
+  script:
+    - find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l > /dev/null
+    - echo "All PHP files parse on PHP $PHP"
+
+# PHPUnit tests and the blocking PHPCS rules in phpcs.xml.dist.
+test:
+  stage: check
+  extends: .on_mr_main_tags
+  image: composer:2
+  cache:
+    key: composer
+    paths: [.composer-cache/]
+  script:
+    - composer config cache-dir .composer-cache
+    - composer install --no-progress
+    - composer test
+    - composer lint
+  # Handed to the e2e job: WordPress core for the throwaway site.
+  artifacts:
+    paths: [vendor/]
+    expire_in: 1 day
+
+# The add-on inside CheckMate on a throwaway WordPress site, driven by a real
+# browser (Playwright): settings, every provider's checkout (providers faked by
+# tests/e2e/fake-providers.php), Tithe.ly and Pushpay buttons, the Paid tick.
+e2e:
+  stage: check
+  extends: .on_mr_main_tags
+  # Keep the version in step with tests/e2e/requirements.txt.
+  image: mcr.microsoft.com/playwright/python:v1.66.0-noble
+  needs: [test]
+  services:
+    - name: mariadb:11
+      alias: db
+  variables:
+    MARIADB_ROOT_PASSWORD: root
+    MARIADB_DATABASE: wp_tests
+    MARIADB_USER: wp
+    MARIADB_PASSWORD: wp
+    E2E_DB_HOST: db
+    E2E_DB_NAME: wp_tests
+    E2E_DIR: $CI_PROJECT_DIR/e2e-output
+    CHKM_CORE_DIR: /tmp/checkmate-checkin
+  script:
+    - apt-get update -qq
+    - DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git php-cli php-mysql php-xml php-mbstring php-curl php-zip php-intl php-gd curl > /dev/null
+    - git clone -q --depth 1 --branch "$CORE_REF" "$CORE_REPO" "$CHKM_CORE_DIR"
+    - ln -s "$CI_PROJECT_DIR/vendor" "$CHKM_CORE_DIR/vendor"
+    - pip install -q -r tests/e2e/requirements.txt
+    - |
+      for i in $(seq 1 60); do
+        php -r 'exit(@mysqli_connect("db", "wp", "wp", "wp_tests") ? 0 : 1);' && break
+        sleep 1
+      done
+    - tests/e2e/setup-site.sh
+    - python3 -m pytest tests/e2e -q --junitxml=e2e-output/junit.xml
+  artifacts:
+    when: always
+    paths:
+      - e2e-output/*.log
+      - e2e-output/failures/
+    reports:
+      junit: e2e-output/junit.xml
+    expire_in: 14 days
+
+# Full WordPress Coding Standards report. Informational: allowed to fail.
+wpcs-report:
+  stage: check
+  image: composer:2
+  allow_failure: true
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  cache:
+    key: composer
+    paths: [.composer-cache/]
+    policy: pull
+  script:
+    - composer config cache-dir .composer-cache
+    - composer install --no-progress
+    - composer lint:wpcs
+  artifacts:
+    when: always
+    paths: [wpcs-report.txt]
+    expire_in: 14 days
+
+build:
+  stage: build
+  extends: .on_mr_main_tags
+  image: debian:bookworm-slim
+  needs: []
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq zip curl ca-certificates > /dev/null
+  script:
+    - RELEASE_TAG="${CI_COMMIT_TAG:-}" bin/build-zip.sh
+    - |
+      if [ -n "${CI_COMMIT_TAG:-}" ]; then
+        curl --fail --show-error --silent \
+          --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
+          --upload-file dist/checkmate-payments.zip \
+          "${PACKAGE_URL}"
+      fi
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 30 days
+
+release:
+  stage: release
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+/
+  needs:
+    - job: php-syntax
+    - job: test
+    - job: e2e
+    - job: build
+      artifacts: true
+  script:
+    - echo "Creating GitLab release ${CI_COMMIT_TAG}"
+  release:
+    tag_name: $CI_COMMIT_TAG
+    name: CheckMate Payments $CI_COMMIT_TAG
+    description: ./dist/release-notes.md
+    assets:
+      links:
+        - name: checkmate-payments.zip
+          url: $PACKAGE_URL
+          link_type: package

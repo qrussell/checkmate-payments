@@ -1,0 +1,17 @@
+# Changelog
+
+## 0.1.0-beta.1 (unreleased)
+
+First preview of CheckMate Payments, the add-on that takes payment for CheckMate activity registrations. Online payment used to be part of CheckMate; it now lives here, so sites that don't take payments keep a smaller CheckMate.
+
+### New
+
+- **Seven online payment providers**: Stripe, PayPal, Square, Authorize.net, Braintree, Mollie and Razorpay. Each paid activity picks one; the registration is marked paid by itself once the provider confirms. People pay on the provider's own secure page or fields, so card numbers never reach your site. Every provider has a Sandbox or test mode.
+- **Tithe.ly and Pushpay giving buttons.** Set your giving page link and button text once in Settings; activities can then show a Pay button that opens it. Add `{amount}` and `{code}` to the link to fill in the amount due and the confirmation code. Staff tick **Paid** once the gift comes in.
+- **Payment links** to any other page (Kindrid, a bank's pay page), with the same `{amount}` and `{code}` placeholders and the staff **Paid** tick.
+- **Price per person**, a Not paid yet count and a Paid column on each activity's registrations, the Pay link in confirmation emails, Paid and Amount paid columns in the registrations CSV, and payments in the workspace log.
+- **Spanish** (Spain and Mexico).
+
+### Upgrading
+
+- Needs CheckMate 0.1.0-beta.22 or later, which adds the add-on API. There are no live sites using CheckMate's old built-in payments, so nothing is carried over.

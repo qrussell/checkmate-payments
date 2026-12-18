@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+<!--
+  The full WordPress Coding Standards report (composer lint:wpcs), run by the
+  non-blocking wpcs-report CI job. phpcs.xml.dist holds the rules that block a merge.
+-->
+<ruleset name="CheckMate Payments WPCS report">
+    <description>Full WordPress-Extra report for the CheckMate Payments plugin.</description>
+
+    <file>.</file>
+    <exclude-pattern>/plugin-update-checker/*</exclude-pattern>
+    <exclude-pattern>/vendor/*</exclude-pattern>
+    <exclude-pattern>/tests/*</exclude-pattern>
+    <exclude-pattern>/dist/*</exclude-pattern>
+    <arg name="extensions" value="php"/>
+
+    <config name="minimum_wp_version" value="6.5"/>
+
+    <rule ref="WordPress-Extra"/>
+
+    <rule ref="WordPress.WP.I18n">
+        <properties>
+            <property name="text_domain" type="array">
+                <element value="checkmate-payments"/>
+            </property>
+        </properties>
+    </rule>
+
+    <!-- CheckMate's own capabilities, which the add-on checks. -->
+    <rule ref="WordPress.WP.Capabilities">
+        <properties>
+            <property name="custom_capabilities" type="array">
+                <element value="chkm_manage_settings"/>
+                <element value="chkm_manage_workspaces"/>
+                <element value="chkm_manage_people"/>
+                <element value="chkm_check_in"/>
+                <element value="chkm_admin_area"/>
+                <element value="chkm_org_area"/>
+                <element value="chkm_create_workspace"/>
+            </property>
+        </properties>
+    </rule>
+</ruleset>

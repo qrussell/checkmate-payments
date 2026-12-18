@@ -1,0 +1,28 @@
+# Store text files with LF line endings, whatever the OS that commits them.
+* text=auto eol=lf
+*.png binary
+*.mo binary
+*.pdf binary
+*.zip binary
+
+# Keep the plugin ZIP to plugin files only. These paths are left out of
+# `git archive` and of the source ZIPs GitHub and GitLab build for tags and
+# releases, which is what the plugin update checker installs.
+/.gitattributes  export-ignore
+/.gitignore      export-ignore
+/.gitlab-ci.yml  export-ignore
+/.github         export-ignore
+/docs            export-ignore
+/tests           export-ignore
+/composer.json   export-ignore
+/composer.lock   export-ignore
+/dist            export-ignore
+/phpunit.xml.dist export-ignore
+/phpcs.xml.dist  export-ignore
+/phpcs-wpcs.xml.dist export-ignore
+/bin             export-ignore
+/build-zip.ps1   export-ignore
+/CHANGELOG.md    export-ignore
+/release-notes   export-ignore
+/readme.md       export-ignore
+/README.md       export-ignore
