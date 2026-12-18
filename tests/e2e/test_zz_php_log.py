@@ -5,11 +5,15 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.realpath(os.path.join(HERE, '..', '..'))
 E2E_DIR = os.environ.get('E2E_DIR', '/tmp/chkm-e2e')
+SITE = os.path.realpath(os.path.join(E2E_DIR, 'site'))
 
 
 def from_plugins(line):
-    return ('/wp-content/plugins/checkmate-' in line or 'chkm_' in line
-            or (ROOT + '/') in line)
+    """A log line about CheckMate's or the add-on's code, not WordPress core's
+    (in CI the test site sits inside this checkout)."""
+    if '/wp-content/plugins/checkmate-' in line or 'chkm_' in line:
+        return True
+    return (ROOT + '/') in line and (SITE + '/') not in line
 
 
 def test_no_php_errors():
