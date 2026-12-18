@@ -34,6 +34,12 @@ Set it up in **CheckMate → Settings → Payments**: the currency, your giving 
 
 Needs CheckMate 0.1.0-beta.22 or later (the add-on API).
 
+== External services ==
+
+**Updates and the license: Cielo Cloud's license server.** CheckMate Payments gets its updates through Cielo Cloud's license server at https://cielocloud.org/. When WordPress checks for updates (at most every 12 hours), your server sends it this site's domain, the plugin's slug (checkmate-payments) and the installed version, and, once a license is saved, the license email and key too. The same is sent when an administrator activates, checks or deactivates a license under CheckMate → Settings → Payments, and when the plugin is deleted (to free the license). Answers are accepted only when signed with Cielo Cloud's key. Nothing about your site's people, registrations or payments is sent. The add-on works the same without a license; a license brings updates. "Lifetime updates" means updates for as long as Cielo Cloud offers them; Cielo Cloud may stop support or updates for CheckMate Payments at its sole discretion, after giving license holders at least one year's notice. Cielo Cloud terms and privacy: https://cielocloud.org/.
+
+**Downloading updates: GitHub.** With a license, the new version's zip is downloaded from the GitHub releases of https://github.com/qrussell/checkmate-payments, as the license server points, and installed only when its SHA-256 matches GitHub's checksum. GitHub receives a plain request with nothing about your site or license. GitHub terms: https://docs.github.com/site-policy/github-terms/github-terms-of-service, privacy: https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement.
+
 == Installation ==
 
 1. Install and activate CheckMate.

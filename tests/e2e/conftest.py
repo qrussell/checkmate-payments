@@ -20,3 +20,5 @@ visitor = core.visitor
 pytest_runtest_makereport = core.pytest_runtest_makereport
 sql = core.sql
 mail_log = core.mail_log
+E2E_DIR = core.E2E_DIR
+SITE = core.SITE
