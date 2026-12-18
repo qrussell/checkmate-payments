@@ -1,0 +1,9 @@
+.vscode
+/vendor/
+/composer.lock
+.phpunit.result.cache
+/dist/
+wpcs-report.txt
+__pycache__/
+/e2e-output/
+.pytest_cache/

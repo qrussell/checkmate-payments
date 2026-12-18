@@ -1,0 +1,92 @@
+<?php
+/**
+ * Plugin Name: CheckMate Payments
+ * Plugin URI:  https://checkmate.cielocloud.org/
+ * Description: Take payment when people register for a CheckMate activity: Stripe, PayPal, Square, Authorize.net, Braintree, Mollie or Razorpay, or a Pay button for Tithe.ly, Pushpay or any giving page, with a staff Paid tick. An add-on for CheckMate.
+ * Version:     0.1.0-beta.1
+ * Requires at least: 6.5
+ * Requires PHP: 7.4
+ * Requires Plugins: checkmate-checkin
+ * Author:      Cielo Cloud Plugins
+ * Author URI:  https://cielocloud.org/
+ * License:     GPL v2 or later
+ * Text Domain: checkmate-payments
+ * Domain Path: /languages
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+define( 'CHKM_PAY_VERSION', '0.1.0-beta.1' );
+define( 'CHKM_PAY_FILE', __FILE__ );
+define( 'CHKM_PAY_DIR', plugin_dir_path( __FILE__ ) );
+define( 'CHKM_PAY_URL', plugin_dir_url( __FILE__ ) );
+// The oldest CheckMate version this add-on needs, beyond add-on API 1 (any
+// CheckMate that fires chkm_loaded has it). Empty: none.
+define( 'CHKM_PAY_REQUIRES', '' );
+
+add_action( 'chkm_loaded', 'chkm_pay_start' );
+/**
+ * Start once CheckMate is loaded, if it is new enough. Without CheckMate (or
+ * with one that is too old) nothing below loads, and CheckMate says why.
+ */
+function chkm_pay_start() {
+	$ok = chkm_register_addon(
+		'checkmate-payments',
+		array(
+			'name'     => 'CheckMate Payments',
+			'version'  => CHKM_PAY_VERSION,
+			'requires' => CHKM_PAY_REQUIRES,
+			'api'      => 1,
+			'file'     => CHKM_PAY_FILE,
+		)
+	);
+	if ( ! $ok ) {
+		return;
+	}
+	require_once CHKM_PAY_DIR . 'includes/db.php';
+	require_once CHKM_PAY_DIR . 'includes/money.php';
+	require_once CHKM_PAY_DIR . 'includes/class-chkm-pay-gateway.php';
+	require_once CHKM_PAY_DIR . 'includes/gateways.php';
+	require_once CHKM_PAY_DIR . 'includes/payments.php';
+	require_once CHKM_PAY_DIR . 'includes/checkout.php';
+	require_once CHKM_PAY_DIR . 'includes/settings.php';
+	chkm_pay_maybe_upgrade();
+}
+
+register_activation_hook( __FILE__, 'chkm_pay_activate' );
+/** Make the tables right away when CheckMate is already running. */
+function chkm_pay_activate() {
+	if ( did_action( 'chkm_loaded' ) ) {
+		chkm_pay_start();
+	}
+}
+
+add_action( 'init', 'chkm_pay_load_textdomain', 0 );
+/** Translations. */
+function chkm_pay_load_textdomain() {
+	load_plugin_textdomain( 'checkmate-payments', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+}
+
+add_action( 'admin_notices', 'chkm_pay_needs_checkmate' );
+/** A notice when CheckMate itself isn't active (older WordPress has no Requires Plugins). */
+function chkm_pay_needs_checkmate() {
+	if ( did_action( 'chkm_loaded' ) || ! current_user_can( 'activate_plugins' ) ) {
+		return;
+	}
+	echo '<div class="notice notice-warning"><p>' . esc_html__( 'CheckMate Payments needs the CheckMate plugin. Install and activate CheckMate to use it.', 'checkmate-payments' ) . '</p></div>';
+}
+
+// GitHub update checker: installs the checkmate-payments.zip asset of the
+// latest GitHub release (built by .github/workflows/release.yml).
+if ( file_exists( CHKM_PAY_DIR . 'plugin-update-checker/plugin-update-checker.php' ) ) {
+	require_once CHKM_PAY_DIR . 'plugin-update-checker/plugin-update-checker.php';
+	$chkm_pay_update_checker = \YahnisElsts\PluginUpdateChecker\v5\PucFactory::buildUpdateChecker(
+		'https://github.com/qrussell/checkmate-payments/',
+		__FILE__,
+		'checkmate-payments'
+	);
+	$chkm_pay_update_checker->setBranch( 'main' );
+	$chkm_pay_update_checker->getVcsApi()->enableReleaseAssets( '/checkmate-payments\.zip$/' );
+}

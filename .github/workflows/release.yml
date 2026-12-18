@@ -1,0 +1,70 @@
+# Runs when a version tag arrives on GitHub (pushed by the GitLab mirror).
+# Checks and builds the plugin, then publishes the GitHub release with
+# checkmate-payments.zip as its only asset, which is what the plugin's
+# auto-updater downloads. GitLab makes its own release from the same tag.
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ["7.4", "8.3"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          tools: composer:v2
+          coverage: none
+
+      - name: PHP syntax
+        run: find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l > /dev/null
+
+      - name: Tests and PHPCS
+        if: matrix.php == '8.3'
+        run: |
+          composer install --no-interaction --no-progress
+          composer test
+          composer lint
+
+  release:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build plugin zip
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: bin/build-zip.sh
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          # A tag with a suffix (v0.1.0-beta.1, v1.2.0-rc.1) is a preview: it is
+          # published as a GitHub pre-release, which the updater's
+          # releases/latest check never offers to sites on a stable version.
+          PRE=""
+          case "$TAG" in *-*) PRE="--prerelease" ;; esac
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" dist/checkmate-payments.zip --clobber
+          else
+            gh release create "$TAG" dist/checkmate-payments.zip \
+              --title "CheckMate Payments $TAG" \
+              --notes-file dist/release-notes.md \
+              --verify-tag $PRE
+          fi

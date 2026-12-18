@@ -1,0 +1,32 @@
+{
+    "name": "qrussell/checkmate-payments",
+    "description": "Online payments for CheckMate registrations: Stripe, PayPal, Square, Authorize.net, Braintree, Mollie, Razorpay, and Tithe.ly or Pushpay giving buttons.",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "authors": [
+        {
+            "name": "Cielo Cloud Plugins",
+            "homepage": "https://cielocloud.org/"
+        }
+    ],
+    "require": {
+        "php": ">=7.4"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^9.6",
+        "wp-coding-standards/wpcs": "^3.1",
+        "phpcompatibility/phpcompatibility-wp": "^2.1",
+        "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+        "johnpbloch/wordpress-core": "^7.2"
+    },
+    "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "lint": "phpcs",
+        "lint:wpcs": "phpcs --standard=phpcs-wpcs.xml.dist --report=summary --report-full=wpcs-report.txt --runtime-set ignore_warnings_on_exit 1"
+    }
+}
