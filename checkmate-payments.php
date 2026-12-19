@@ -26,7 +26,7 @@ define( 'CHKM_PAY_DIR', plugin_dir_path( __FILE__ ) );
 define( 'CHKM_PAY_URL', plugin_dir_url( __FILE__ ) );
 // The oldest CheckMate version this add-on needs, beyond add-on API 1 (any
 // CheckMate that fires chkm_loaded has it). Empty: none.
-define( 'CHKM_PAY_REQUIRES', '' );
+define( 'CHKM_PAY_REQUIRES', '0.1.0-beta.22' );
 
 add_action( 'chkm_loaded', 'chkm_pay_start' );
 /**
