@@ -11,6 +11,8 @@ People always pay on the provider's own page or secure fields: card numbers neve
 
 ## Setting up
 
+The full walk-through, with every setting and the CheckMate settings it depends on, is the **[Payments help guide](docs/guide/README.md)**.
+
 1. Install and activate CheckMate (0.1.0-beta.22 or later), then this add-on.
 2. **CheckMate → Settings → Payments**: pick the currency, add your Tithe.ly or Pushpay giving page, and connect any providers.
 3. Edit an activity, turn on registration, set **Price per person** and choose how people pay.
