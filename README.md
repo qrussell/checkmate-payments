@@ -1,6 +1,8 @@
 # CheckMate Payments
 
-An add-on for [CheckMate](https://github.com/qrussell/checkmate-checkin) that takes payment when people register for an activity.
+An add-on for [CheckMate](https://checkmate.cielocloud.org/) that takes payment when people register for an activity.
+
+Website: **[payments.checkmate.cielocloud.org](https://payments.checkmate.cielocloud.org/)**
 
 - **Online providers** that mark registrations paid by themselves: Stripe, PayPal, Square, Authorize.net, Braintree, Mollie and Razorpay.
 - **Tithe.ly and Pushpay giving buttons**: a configurable link and button text, set once in Settings.

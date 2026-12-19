@@ -85,3 +85,11 @@ The add-on uses only the hooks listed in CheckMate's `docs/ADDON-API.md` (add-on
 - If the add-on now needs a CheckMate version newer than the oldest one with the add-on API, set `CHKM_PAY_REQUIRES` in `checkmate-payments.php` to that version, and say so under `### Upgrading`. Sites on an older CheckMate then see a notice and the add-on stays off.
 - The `e2e` CI job tests against CheckMate's `main` from its GitHub mirror (`CORE_REF`). Run a pipeline with `CORE_REF` set to a CheckMate release tag to check the add-on against the version sites run.
 - Release the add-on after the CheckMate release it needs, so its Requires check never points at a version sites can't get yet.
+
+## Website
+
+The website is `docs/index.html` (with `docs/assets/` and `docs/CNAME`), served by GitHub Pages from `main` at https://payments.checkmate.cielocloud.org/. Everything in `docs/` is public, this file included, and none of it goes into the plugin ZIP.
+
+- After a release is tagged and its download works, open a separate MR that changes `data-version` on `<html>` and the `js-version` texts to the new version. `tests/unit/WebsiteTest.php` fails if the page shows a version ahead of the plugin, or if its WordPress, PHP or CheckMate requirements differ from the plugin header and readme.
+- Keep links to the CheckMate website (https://checkmate.cielocloud.org/) pointing at sections that exist there (`#features`, `#install`, `guide/`).
+- One-time setup: on GitHub, **Settings → Pages → Deploy from a branch → `main` / `/docs`**, custom domain `payments.checkmate.cielocloud.org`, then **Enforce HTTPS** once the DNS check passes. DNS: `CNAME payments.checkmate → qrussell.github.io`.

@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en" data-version="0.1.0-beta.1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CheckMate Payments – take payment when people register</title>
+<meta name="description" content="CheckMate Payments is an add-on for the CheckMate WordPress plugin: a price and a Pay button on activity registration, with Stripe, PayPal, Square, Authorize.net, Braintree, Mollie, Razorpay, Tithe.ly and Pushpay giving buttons, or any payment link.">
+<link rel="canonical" href="https://payments.checkmate.cielocloud.org/">
+<meta property="og:url" content="https://payments.checkmate.cielocloud.org/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CheckMate Payments – take payment when people register">
+<meta property="og:description" content="An add-on for CheckMate: prices and Pay buttons on registration, seven online providers, giving buttons and payment links, with a staff Paid tick.">
+<meta property="og:image" content="https://payments.checkmate.cielocloud.org/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d7a56'/%3E%3Cpath d='M18 12h28v38l-4.7-3.5-4.6 3.5-4.7-3.5-4.7 3.5-4.6-3.5L18 50z' fill='%23fbf8f1'/%3E%3Cpath d='M24.5 30.5l5.5 5.5 10-11' fill='none' stroke='%230d7a56' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="theme-color" id="themeColorMeta" content="#0c1512">
+<script>
+(function () {
+  var d = document.documentElement, K = 'cp-theme', ok = /^(light|dark|auto)$/;
+  var q = new URLSearchParams(location.search), u = (q.get('theme') || q.get('igp_scheme') || '').toLowerCase(), s;
+  try { s = localStorage.getItem(K); } catch (e) {}
+  var mq = matchMedia('(prefers-color-scheme: dark)'), mode = 'auto';
+  function apply(m) {
+    if (!ok.test(m)) return false; mode = m;
+    var t = m === 'auto' ? (mq.matches ? 'dark' : 'light') : m;
+    d.classList.remove('light', 'dark'); d.classList.add(t);
+    d.setAttribute('data-theme', t); d.style.colorScheme = t;
+    var mc = document.getElementById('themeColorMeta');
+    if (mc) mc.content = t === 'dark' ? '#0c1512' : '#e9efeb';
+    document.dispatchEvent(new CustomEvent('gp:theme', { detail: { mode: m, scheme: t } }));
+    return true;
+  }
+  apply(ok.test(u) ? u : (ok.test(s) ? s : 'auto'));
+  mq.addEventListener('change', function () { if (mode === 'auto') apply('auto'); });
+  window.gpTheme = { get: function () { return mode; },
+    set: function (m) { if (apply(m)) { try { localStorage.setItem(K, m); } catch (e) {} } } };
+  if (window.parent !== window) {
+    d.classList.add('embedded');
+    addEventListener('message', function (e) {
+      if (e.source === window.parent && e.data && e.data.type === 'igp:scheme') apply(e.data.scheme);
+    });
+  }
+  // Blended inline is not framed, so this listener sits outside the framed check.
+  addEventListener('igp:scheme', function (e) { if (e.detail) apply(e.detail.scheme); });
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Direction: the treasurer's table after the sign-up sheet. Calm, exact, trustworthy.
+   Motif: the paper receipt with a perforated edge, and ledger rules with tabular figures.
+   Palette: ledger green and a copper accent on deep green-black; paper stays paper in both themes.
+   Manrope for text, IBM Plex Mono for amounts and codes. Prefix cp-, theme key cp-theme. */
+:root{--cp-bg:#0c1512;--cp-band:#101d18;--cp-card:#152520;--cp-ink:#ecf4ef;--cp-mute:#a5b9b0;--cp-line:rgba(255,255,255,.10);
+  --cp-accent:var(--igp-accent,#4fd1a1);--cp-accent-ink:#062018;--cp-copper:#eaa968;--cp-shadow:0 12px 32px rgba(0,0,0,.38);
+  --cp-head:rgba(12,21,18,.84);--cp-paper:#fbf8f1;--cp-paper-ink:#1d2a24;--cp-paper-mute:#5b6a62;--cp-green:#0d7a56}
+html.light,html[data-theme="light"]{--cp-bg:#e9efeb;--cp-band:#dde6e1;--cp-card:#fff;--cp-ink:#10241c;--cp-mute:#465a51;--cp-line:rgba(20,40,30,.12);
+  --cp-accent:var(--igp-accent,#0b6e4d);--cp-accent-ink:#fff;--cp-copper:#8f4d0f;--cp-shadow:0 8px 24px rgba(16,36,28,.10);--cp-head:rgba(233,239,235,.86)}
+html,body{background:var(--cp-bg);color:var(--cp-ink);font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{margin:0;line-height:1.6;font-size:16.5px;-webkit-font-smoothing:antialiased}
+main h1,main h2,main h3,main h4{font-family:Manrope,system-ui,sans-serif;color:var(--cp-ink);line-height:1.2;margin:0 0 .5em}
+main p,main li,main td,main th{font-family:Manrope,system-ui,sans-serif;color:inherit}
+main a{color:var(--cp-accent)}
+main a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--cp-copper);outline-offset:2px;border-radius:4px}
+.skip-link{position:absolute;left:-999px;top:8px;background:var(--cp-card);color:var(--cp-ink);padding:8px 14px;border-radius:8px;z-index:100}
+.skip-link:focus{left:8px}
+.cp-wrap{max-width:1140px;margin:0 auto;padding:0 22px}
+.cp-mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+
+/* Header (behaviour per the showcase contract) */
+.site-header{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 22px;background:var(--cp-head);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--cp-line)}
+.brand{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:10px;color:var(--cp-ink);text-decoration:none;font:800 18px/1 Manrope,system-ui,sans-serif;letter-spacing:-.01em}
+.brand svg{flex:none}
+.cp-brand-sub{font-weight:500;color:var(--cp-mute)}
+#site-nav{display:flex;gap:2px;align-items:center}
+#site-nav a{color:var(--cp-mute);text-decoration:none;font:600 14.5px/1 Manrope,system-ui,sans-serif;padding:9px 11px;border-radius:8px}
+#site-nav a:hover{color:var(--cp-ink);background:var(--cp-line)}
+#site-nav a[aria-current]{color:var(--cp-ink);box-shadow:inset 0 -2px 0 var(--cp-accent);border-radius:8px 8px 0 0}
+#site-nav .cp-core-link{margin-left:6px;color:var(--cp-ink);border:1px solid var(--cp-line);display:inline-flex;gap:6px;align-items:center}
+#site-nav .cp-core-link svg{width:14px;height:14px}
+.cp-actions{display:flex;gap:6px;align-items:center}
+.cp-icon{width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid var(--cp-line);background:transparent;color:var(--cp-ink);cursor:pointer;padding:0}
+.cp-icon svg{width:18px;height:18px}
+.cp-icon:hover{background:var(--cp-line)}
+.site-header [aria-controls="site-nav"]{display:none;width:36px;height:36px}
+.site-header [aria-controls="site-nav"] .cp-x{display:none}
+.site-header [aria-expanded="true"] .cp-ham{display:none}
+.site-header [aria-expanded="true"] .cp-x{display:block}
+html.embedded .cp-theme,html.igp-embedded .cp-theme{display:none}
+main section{scroll-margin-top:80px}
+
+/* Bands and shared blocks */
+main > section{padding:84px 0}
+main > section.cp-band{background:var(--cp-band)}
+.cp-kicker{display:inline-block;font:600 12.5px/1 "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--cp-copper);margin-bottom:12px}
+.cp-lead{color:var(--cp-mute);font-size:18px;max-width:720px;margin:0 0 34px}
+main h2{font-size:clamp(28px,3.6vw,40px);letter-spacing:-.02em;font-weight:800}
+.cp-card{background:var(--cp-card);border:1px solid var(--cp-line);border-radius:14px;box-shadow:var(--cp-shadow);padding:24px;min-width:0}
+.cp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.cp-btn{display:inline-flex;align-items:center;gap:8px;font:700 15.5px/1 Manrope,system-ui,sans-serif;padding:14px 20px;border-radius:10px;text-decoration:none;border:1px solid transparent;cursor:pointer}
+main a.cp-btn-main,.cp-btn-main{background:var(--cp-accent);color:var(--cp-accent-ink)}
+main a.cp-btn-ghost,.cp-btn-ghost{border-color:var(--cp-line);color:var(--cp-ink);background:transparent}
+.cp-btn svg{width:18px;height:18px}
+
+/* Hero */
+.hero{padding:70px 0 90px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(to bottom,transparent 0 35px,var(--cp-line) 35px 36px);opacity:.55;mask-image:linear-gradient(to bottom,#000,transparent 85%);-webkit-mask-image:linear-gradient(to bottom,#000,transparent 85%);pointer-events:none}
+.cp-hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:56px;align-items:center;position:relative}
+.cp-pill{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;border:1px solid var(--cp-line);background:var(--cp-card);font:600 13.5px/1.2 Manrope,system-ui,sans-serif;color:var(--cp-mute);text-decoration:none;margin-bottom:20px}
+main a.cp-pill{color:var(--cp-mute)}
+.cp-pill b{color:var(--cp-ink)}
+.cp-pill .cp-dot{width:8px;height:8px;border-radius:50%;background:var(--cp-accent)}
+.hero h1{font-size:clamp(40px,6vw,66px);letter-spacing:-.035em;font-weight:800;margin-bottom:14px}
+.hero h1 span{color:var(--cp-accent)}
+.cp-tag{font-size:21px;color:var(--cp-mute);max-width:560px;margin:0 0 28px}
+.cp-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:26px}
+.cp-needs{font-size:14.5px;color:var(--cp-mute);margin:0}
+.cp-needs a{font-weight:700}
+
+/* The receipt: paper in both themes */
+.cp-receipt{background:var(--cp-paper);color:var(--cp-paper-ink);border-radius:6px 6px 0 0;padding:26px 26px 34px;box-shadow:var(--cp-shadow);position:relative;font-family:Manrope,system-ui,sans-serif;max-width:400px;margin:0 auto;transform:rotate(1.2deg)}
+.cp-receipt::after{content:"";position:absolute;left:0;right:0;bottom:-11px;height:12px;background:linear-gradient(-45deg,transparent 8px,var(--cp-paper) 0) 0 0/16px 12px repeat-x,linear-gradient(45deg,transparent 8px,var(--cp-paper) 0) 0 0/16px 12px repeat-x}
+.cp-receipt h3,.cp-receipt p,.cp-receipt li{color:var(--cp-paper-ink);font-family:Manrope,system-ui,sans-serif}
+.cp-receipt h3{font-size:19px;margin:0 0 4px}
+.cp-r-sub{font-size:13.5px;color:var(--cp-paper-mute)!important;margin:0 0 14px}
+.cp-r-rows{list-style:none;margin:0 0 14px;padding:12px 0;border-top:1px dashed #b9b2a2;border-bottom:1px dashed #b9b2a2}
+.cp-r-rows li{display:flex;justify-content:space-between;gap:12px;font-size:14.5px;padding:3px 0}
+.cp-r-code{font:600 13px/1 "IBM Plex Mono",monospace;background:#efe8d8;padding:4px 7px;border-radius:5px;color:#5a3a12}
+.cp-paybox{border:1px dashed currentColor;border-radius:10px;padding:12px 14px}
+.cp-paybox p{margin:0 0 8px;font-size:15px}
+.cp-paybox .cp-amt{font:600 17px/1.3 "IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+.cp-paybtn{display:inline-block;background:#0d7a56;color:#fff;font:700 15px/1 Manrope,system-ui,sans-serif;padding:12px 16px;border-radius:9px;border:0;margin:2px 0 8px;cursor:pointer;text-decoration:none}
+.cp-paynote{font-size:13px!important;color:var(--cp-paper-mute)!important;margin:0!important}
+.cp-paid-msg{font-weight:800;color:#0d7a56!important}
+.cp-stamp{position:absolute;right:18px;top:20px;border:3px solid #0d7a56;color:#0d7a56;font:800 15px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;padding:6px 10px;border-radius:6px;transform:rotate(-10deg);opacity:.85}
+
+/* Ways to pay */
+.cp-way h3{font-size:21px;margin-top:14px}
+.cp-way p{color:var(--cp-mute);margin:0 0 12px}
+.cp-way .cp-chip{display:inline-block;font:600 12.5px/1 "IBM Plex Mono",monospace;padding:6px 9px;border-radius:6px;background:var(--cp-line);color:var(--cp-ink)}
+.cp-way-ic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--cp-line);color:var(--cp-accent)}
+.cp-way-ic svg{width:24px;height:24px}
+
+/* Try it */
+.cp-try{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}
+.cp-ctl h3{font-size:15px;font-weight:700;margin:22px 0 10px;color:var(--cp-ink)}
+.cp-ctl h3:first-child{margin-top:0}
+.cp-opts{display:flex;flex-wrap:wrap;gap:8px}
+.cp-opt{font:600 14px/1 Manrope,system-ui,sans-serif;padding:10px 13px;border-radius:9px;border:1px solid var(--cp-line);background:var(--cp-card);color:var(--cp-ink);cursor:pointer}
+.cp-opt[aria-checked="true"]{background:var(--cp-accent);color:var(--cp-accent-ink);border-color:var(--cp-accent)}
+.cp-saved{font-size:13.5px;color:var(--cp-mute);margin-top:22px}
+.cp-staff{margin-top:30px}
+.cp-staff table{width:100%;border-collapse:collapse;font-size:14.5px}
+.cp-staff th,.cp-staff td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--cp-line)}
+.cp-staff th{color:var(--cp-mute);font-weight:600;font-size:13px}
+.cp-staff .cp-sum{font-size:14px;color:var(--cp-copper);margin:10px 0 0;font-weight:700}
+.cp-tick{font:600 13px/1 Manrope,system-ui,sans-serif;padding:7px 10px;border-radius:7px;border:1px solid var(--cp-line);background:transparent;color:var(--cp-ink);cursor:pointer}
+.cp-tick[aria-pressed="true"]{background:var(--cp-accent);color:var(--cp-accent-ink);border-color:var(--cp-accent)}
+
+/* Providers table */
+.cp-scroll{overflow-x:auto;border-radius:14px;border:1px solid var(--cp-line);background:var(--cp-card);box-shadow:var(--cp-shadow)}
+.cp-table{width:100%;border-collapse:collapse;min-width:720px;font-size:15px}
+.cp-table th,.cp-table td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid var(--cp-line)}
+.cp-table thead th{font:600 12.5px/1.2 "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--cp-mute)}
+.cp-table tbody th{font-weight:800;white-space:nowrap;color:var(--cp-ink)}
+.cp-table td{color:var(--cp-mute)}
+.cp-table tr:last-child th,.cp-table tr:last-child td{border-bottom:0}
+.cp-yes{color:var(--cp-accent);font-weight:700}
+
+/* Works with CheckMate */
+.cp-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.cp-list{list-style:none;padding:0;margin:0}
+.cp-list li{padding:9px 0 9px 30px;position:relative;border-bottom:1px dashed var(--cp-line)}
+.cp-list li:last-child{border-bottom:0}
+.cp-list li::before{content:"";position:absolute;left:2px;top:15px;width:14px;height:8px;border-left:2.5px solid var(--cp-accent);border-bottom:2.5px solid var(--cp-accent);transform:rotate(-45deg)}
+.cp-reqs{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0}
+.cp-reqs dt{color:var(--cp-mute);font-size:14.5px}
+.cp-reqs dd{margin:0;font-weight:700}
+.cp-corelinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+main a.cp-corelink{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:10px;border:1px solid var(--cp-line);color:var(--cp-ink);text-decoration:none;font-weight:700;font-size:15px}
+main a.cp-corelink:hover{border-color:var(--cp-accent)}
+.cp-corelink svg{width:18px;height:18px;color:var(--cp-accent);flex:none}
+
+/* Set up steps */
+.cp-steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.cp-steps li{counter-increment:s;position:relative;padding-top:56px}
+.cp-steps li::before{content:counter(s,decimal-leading-zero);position:absolute;left:24px;top:22px;font:600 22px/1 "IBM Plex Mono",monospace;color:var(--cp-copper)}
+.cp-steps h3{font-size:19px}
+.cp-steps p{color:var(--cp-mute);margin:0}
+
+/* Code */
+.cp-code{position:relative;background:#0a1210;color:#d8e8df;border-radius:12px;border:1px solid rgba(255,255,255,.08);margin:0 0 18px;min-width:0}
+.cp-code pre{margin:0;padding:18px 20px;overflow-x:auto;font:400 13.5px/1.65 "IBM Plex Mono",monospace;color:#d8e8df;background:transparent}
+.cp-code .k{color:#7fdcb5}.cp-code .s{color:#f0b77c}.cp-code .c{color:#7d9389}
+.cp-copy{position:absolute;top:10px;right:10px;font:600 12.5px/1 Manrope,system-ui,sans-serif;padding:7px 10px;border-radius:7px;border:1px solid rgba(255,255,255,.18);background:#13201c;color:#d8e8df;cursor:pointer}
+.cp-dev{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:22px;align-items:start}
+.cp-dev > div,.cp-install > div,.cp-two > div,.cp-try > div{min-width:0}
+.cp-dev code{overflow-wrap:anywhere}
+.cp-dev h3{font-size:18px}
+.cp-dev p,.cp-dev li{color:var(--cp-mute);font-size:15px}
+.cp-dev code,.cp-inline{font:500 13.5px "IBM Plex Mono",monospace;background:var(--cp-line);padding:2px 6px;border-radius:5px;color:var(--cp-ink)}
+
+/* FAQ */
+.cp-faq{display:grid;gap:12px;max-width:860px}
+.cp-faq details{padding:0}
+.cp-faq summary{cursor:pointer;padding:18px 22px;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.cp-faq summary::-webkit-details-marker{display:none}
+.cp-faq summary::after{content:"+";font:600 20px/1 "IBM Plex Mono",monospace;color:var(--cp-copper)}
+.cp-faq details[open] summary::after{content:"–"}
+.cp-faq details p{margin:0;padding:0 22px 20px;color:var(--cp-mute)}
+
+/* Install */
+.cp-install{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+.cp-install ol{margin:0;padding-left:22px}
+.cp-install li{margin-bottom:8px}
+.cp-note{font-size:14.5px;color:var(--cp-mute)}
+
+/* Footer */
+.cp-foot{border-top:1px solid var(--cp-line);background:var(--cp-band);padding:44px 0 34px;color:var(--cp-mute);font-family:Manrope,system-ui,sans-serif}
+.cp-foot-in{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));gap:30px}
+.cp-foot h2{font:700 13px/1 "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--cp-ink);margin:0 0 14px}
+.cp-foot ul{list-style:none;margin:0;padding:0}
+.cp-foot li{margin-bottom:8px}
+.cp-foot a{color:var(--cp-ink);text-decoration:none;font-size:15px}
+.cp-foot a:hover{color:var(--cp-accent);text-decoration:underline}
+.cp-foot p{margin:0 0 8px;font-size:14.5px;color:var(--cp-mute)}
+.cp-foot-brand{display:flex;gap:10px;align-items:center;font:800 17px/1 Manrope,system-ui,sans-serif;color:var(--cp-ink);margin-bottom:12px}
+
+/* Reveal (only when JS adds the class) */
+html.cp-js .cp-reveal{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+html.cp-js .cp-reveal.cp-in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){html.cp-js .cp-reveal{opacity:1;transform:none;transition:none}.cp-receipt{transform:none}}
+
+@media (min-width:861px) and (max-width:1199px){#site-nav{order:3;flex-basis:100%;justify-content:center;flex-wrap:wrap}}
+@media (max-width:980px){.cp-grid,.cp-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.cp-dev{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:860px){
+  .site-header{position:relative}
+  #site-nav{display:none;order:3;flex-basis:100%;flex-direction:column;align-items:stretch;padding:6px 0 10px}
+  .site-header.nav-open #site-nav{display:flex}
+  #site-nav a{font-size:16px;min-height:44px;display:flex;align-items:center}
+  #site-nav .cp-core-link{margin:6px 0 0}
+  .site-header [aria-controls="site-nav"]{display:inline-flex}
+  main section{scroll-margin-top:16px}
+  .cp-hero,.cp-try,.cp-two,.cp-install{grid-template-columns:minmax(0,1fr)}
+  .cp-foot-in{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .cp-foot-in > div:first-child{grid-column:1/-1}
+  main > section{padding:64px 0}
+}
+@media (max-width:560px){.cp-grid,.cp-steps,.cp-corelinks{grid-template-columns:minmax(0,1fr)}.cp-receipt{padding:22px 18px 30px}.cp-tag{font-size:18px}.site-header{padding:10px 14px}.cp-wrap{padding:0 16px}.cp-foot-in{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#top">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="#top" aria-label="CheckMate Payments home">
+    <svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0d7a56"/><path d="M18 12h28v38l-4.7-3.5-4.6 3.5-4.7-3.5-4.7 3.5-4.6-3.5L18 50z" fill="#fbf8f1"/><path d="M24.5 30.5l5.5 5.5 10-11" fill="none" stroke="#0d7a56" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>CheckMate <span class="cp-brand-sub">Payments</span></span>
+  </a>
+  <nav id="site-nav" aria-label="Sections">
+    <a href="#ways">Ways to pay</a>
+    <a href="#try">Try it</a>
+    <a href="#providers">Providers</a>
+    <a href="#checkmate">With CheckMate</a>
+    <a href="#developers">Developers</a>
+    <a href="#privacy">Privacy</a>
+    <a href="#install">Install</a>
+    <a class="cp-core-link" href="https://checkmate.cielocloud.org/" target="_top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>CheckMate site</a>
+  </nav>
+  <div class="cp-actions">
+    <button class="cp-icon cp-theme" type="button" aria-label="Theme: Auto">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><g class="cp-t-auto"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></g><g class="cp-t-light" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g><g class="cp-t-dark" style="display:none"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></g></svg>
+    </button>
+    <button class="cp-icon" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">
+      <svg class="cp-ham" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="cp-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <a class="cp-icon" href="https://github.com/qrussell/checkmate-payments" target="_top" aria-label="CheckMate Payments on GitHub">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.6.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7c-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>
+    </a>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="cp-wrap cp-hero">
+    <div>
+      <a class="cp-pill" href="https://checkmate.cielocloud.org/" target="_top"><span class="cp-dot" aria-hidden="true"></span>An add-on for <b>CheckMate</b> · v<span class="js-version">0.1.0-beta.1</span></a>
+      <h1>CheckMate <span>Payments</span></h1>
+      <p class="cp-tag">Take payment when people register for a CheckMate activity: camp, VBS, a retreat or a class. A price, a Pay button, and a Paid tick your staff can trust.</p>
+      <div class="cp-ctas">
+        <a class="cp-btn cp-btn-main" href="https://github.com/qrussell/checkmate-payments/releases/latest" target="_top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download the add-on</a>
+        <a class="cp-btn cp-btn-ghost" href="#try">Try the Pay box</a>
+      </div>
+      <p class="cp-needs">Needs <a href="https://checkmate.cielocloud.org/" target="_top">CheckMate</a> <span class="js-core">0.1.0-beta.22</span> or later, the free check-in and registration plugin for WordPress.</p>
+    </div>
+    <div class="cp-receipt" aria-label="Example registration confirmation with a payment box">
+      <span class="cp-stamp" aria-hidden="true">PAID</span>
+      <h3>Summer Day Camp</h3>
+      <p class="cp-r-sub">Registration confirmed · code <span class="cp-r-code">K7QP4M</span></p>
+      <ul class="cp-r-rows">
+        <li><span>Maya Rivera</span><span class="cp-mono">$45.00</span></li>
+        <li><span>Leo Rivera</span><span class="cp-mono">$45.00</span></li>
+        <li><span>Sofia Rivera</span><span class="cp-mono">$45.00</span></li>
+      </ul>
+      <div class="cp-paybox">
+        <p><strong>Payment</strong></p>
+        <p class="cp-amt">$135.00 (3 × $45.00)</p>
+        <p class="cp-paid-msg">Payment received. Thank you!</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ways" class="cp-band">
+  <div class="cp-wrap">
+    <span class="cp-kicker">Ways to pay</span>
+    <h2>Each paid activity picks one way to pay</h2>
+    <p class="cp-lead">Set a price per person on the activity: a family of four registering pays four times the price. Then choose how they pay. You can start with a link today and connect a provider later.</p>
+    <div class="cp-grid">
+      <article class="cp-card cp-way cp-reveal">
+        <div class="cp-way-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></div>
+        <h3>A link to any payment page</h3>
+        <p>Your church giving page, Kindrid, a bank's pay page. <span class="cp-inline">{amount}</span> and <span class="cp-inline">{code}</span> in the link are filled in with the amount due and the confirmation code. Staff tick <strong>Paid</strong> when it comes in.</p>
+        <span class="cp-chip">No keys needed</span>
+      </article>
+      <article class="cp-card cp-way cp-reveal">
+        <div class="cp-way-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></div>
+        <h3>Your Tithe.ly or Pushpay giving page</h3>
+        <p>Set the giving link once in Settings, with its own button text (“Give with Tithe.ly” unless you change it). Neither offers a public payments API, so staff tick <strong>Paid</strong>.</p>
+        <span class="cp-chip">Set once, use everywhere</span>
+      </article>
+      <article class="cp-card cp-way cp-reveal">
+        <div class="cp-way-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M6.5 15h4"/></svg></div>
+        <h3>An online provider</h3>
+        <p>Stripe, PayPal, Square, Authorize.net, Braintree, Mollie or Razorpay. The registration is marked paid by itself once the full amount is paid. Each provider has a sandbox or test mode.</p>
+        <span class="cp-chip">Marked paid automatically</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="try">
+  <div class="cp-wrap">
+    <span class="cp-kicker">Try it</span>
+    <h2>What a family sees after registering</h2>
+    <p class="cp-lead">Pick a way to pay and a family size. The box on the right is the Pay box CheckMate shows on the registration confirmation, with the same wording.</p>
+    <div class="cp-try">
+      <div class="cp-ctl">
+        <h3 id="cp-way-h">How people pay</h3>
+        <div class="cp-opts" role="radiogroup" aria-labelledby="cp-way-h" data-group="way">
+          <button class="cp-opt" type="button" role="radio" aria-checked="false" data-v="link">Payment link</button>
+          <button class="cp-opt" type="button" role="radio" aria-checked="false" data-v="tithely">Tithe.ly</button>
+          <button class="cp-opt" type="button" role="radio" aria-checked="false" data-v="pushpay">Pushpay</button>
+          <button class="cp-opt" type="button" role="radio" aria-checked="true" data-v="stripe">Stripe</button>
+          <button class="cp-opt" type="button" role="radio" aria-checked="false" data-v="paypal">PayPal</button>
+          <button class="cp-opt" type="button" role="radio" aria-checked="false" data-v="square">Square</button>
+          <button class="cp-opt" type="button" role="radio" aria-checked="false" data-v="authorizenet">Authorize.net</button>
+          <button class="cp-opt" type="button" role="radio" aria-checked="false" data-v="braintree">Braintree</button>
+          <button class="cp-opt" type="button" role="radio" aria-checked="false" data-v="mollie">Mollie</button>
+          <button class="cp-opt" type="button" role="radio" aria-checked="false" data-v="razorpay">Razorpay</button>
+        </div>
+        <h3 id="cp-ppl-h">People registering (price $45.00 each)</h3>
+        <div class="cp-opts" role="radiogroup" aria-labelledby="cp-ppl-h" data-group="people">
+          <button class="cp-opt" type="button" role="radio" aria-checked="false" data-v="1">1</button>
+          <button class="cp-opt" type="button" role="radio" aria-checked="false" data-v="2">2</button>
+          <button class="cp-opt" type="button" role="radio" aria-checked="true" data-v="3">3</button>
+          <button class="cp-opt" type="button" role="radio" aria-checked="false" data-v="4">4</button>
+        </div>
+        <div class="cp-staff cp-card">
+          <h3>Staff: the activity's registrations</h3>
+          <table>
+            <thead><tr><th scope="col">Family</th><th scope="col">People</th><th scope="col">Paid</th></tr></thead>
+            <tbody>
+              <tr><td>Rivera</td><td class="cp-mono" id="cp-s-ppl">3</td><td><button class="cp-tick" type="button" aria-pressed="false" id="cp-s-tick">Mark paid</button></td></tr>
+              <tr><td>Okafor</td><td class="cp-mono">2</td><td><button class="cp-tick" type="button" aria-pressed="true">Paid</button></td></tr>
+            </tbody>
+          </table>
+          <p class="cp-sum" id="cp-s-sum">Not paid yet: 1 registration.</p>
+        </div>
+        <p class="cp-saved">A demo with made-up families: nothing here is saved or sent anywhere.</p>
+      </div>
+      <div class="cp-receipt" style="transform:none" aria-live="polite">
+        <h3>Summer Day Camp</h3>
+        <p class="cp-r-sub">Registration confirmed · code <span class="cp-r-code">K7QP4M</span></p>
+        <div class="cp-paybox">
+          <p><strong>Payment</strong></p>
+          <p class="cp-amt" id="cp-amt">$135.00 (3 × $45.00)</p>
+          <div id="cp-pay-area">
+            <button class="cp-paybtn" type="button" id="cp-paybtn">Pay by card</button>
+            <p class="cp-paynote" id="cp-paynote">You pay on Stripe's secure page, then come back here.</p>
+          </div>
+          <p class="cp-paid-msg" id="cp-paid" hidden>Payment received. Thank you!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="providers" class="cp-band">
+  <div class="cp-wrap">
+    <span class="cp-kicker">Providers</span>
+    <h2>Seven online providers, two giving buttons</h2>
+    <p class="cp-lead">People always pay on the provider's own page or in its own secure fields, so card numbers never reach your site. Connect only the ones you use.</p>
+    <div class="cp-scroll" tabindex="0" role="region" aria-label="Providers table">
+      <table class="cp-table">
+        <thead><tr><th scope="col">Provider</th><th scope="col">People can pay with</th><th scope="col">Paid is confirmed by</th><th scope="col">Marked paid</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Stripe</th><td>Card, Apple Pay, Google Pay, Link</td><td>A webhook, and a check when the person comes back</td><td class="cp-yes">Automatically</td></tr>
+          <tr><th scope="row">PayPal</th><td>PayPal, Venmo, Pay Later, card</td><td>Capture when the person comes back</td><td class="cp-yes">Automatically</td></tr>
+          <tr><th scope="row">Square</th><td>Card, Apple Pay, Google Pay, Cash App Pay</td><td>The order's payments when the person comes back</td><td class="cp-yes">Automatically</td></tr>
+          <tr><th scope="row">Authorize.net</th><td>Card, eCheck</td><td>Its unsettled transactions list, by invoice number</td><td class="cp-yes">Automatically</td></tr>
+          <tr><th scope="row">Braintree</th><td>Card, PayPal, Venmo</td><td>The charge itself (Drop-in on a page of your site)</td><td class="cp-yes">Automatically</td></tr>
+          <tr><th scope="row">Mollie</th><td>iDEAL, Bancontact, card and other European methods</td><td>A webhook (public https sites) and a check on return</td><td class="cp-yes">Automatically</td></tr>
+          <tr><th scope="row">Razorpay</th><td>UPI, card, netbanking, wallets</td><td>The payment link's status on return</td><td class="cp-yes">Automatically</td></tr>
+          <tr><th scope="row">Tithe.ly</th><td>Whatever your giving page offers</td><td>Staff, when the gift comes in</td><td>Staff tick Paid</td></tr>
+          <tr><th scope="row">Pushpay</th><td>Whatever your giving page offers</td><td>Staff, when the gift comes in</td><td>Staff tick Paid</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="cp-note">Currencies: US, Canadian, Australian and New Zealand dollars, Mexican peso, euro, British pound, Indian rupee, South African rand and Swiss franc. Not every provider takes every currency (Razorpay is mostly INR, Mollie mostly EUR and GBP); a provider that refuses one says so, and the failed start is logged.</p>
+  </div>
+</section>
+
+<section id="checkmate">
+  <div class="cp-wrap">
+    <span class="cp-kicker">Works with CheckMate</span>
+    <h2>It fits into the CheckMate you already run</h2>
+    <p class="cp-lead">Payments adds to CheckMate's own registration screens. Without it, registration keeps working with no prices or Pay buttons, so you install it only if you charge for things.</p>
+    <div class="cp-two">
+      <div class="cp-card cp-reveal">
+        <h3>What it adds</h3>
+        <ul class="cp-list">
+          <li><strong>Settings → Payments</strong>: the currency, your giving pages and each provider's keys.</li>
+          <li><strong>Price per person</strong>, the way to pay and a payment note on each activity's registration settings.</li>
+          <li>A <strong>Pay box</strong> on the registration confirmation, and Pay links in confirmation emails.</li>
+          <li>A <strong>Paid</strong> column with a tick for staff, and a “Not paid yet” count on each activity's registrations.</li>
+          <li><strong>Paid</strong> and <strong>Amount paid</strong> columns in the registrations CSV.</li>
+          <li>Each payment, and each payment that could not start, written to the workspace log.</li>
+        </ul>
+      </div>
+      <div class="cp-card cp-reveal">
+        <h3>What you need</h3>
+        <dl class="cp-reqs">
+          <dt>CheckMate</dt><dd><span class="js-core">0.1.0-beta.22</span> or later</dd>
+          <dt>WordPress</dt><dd><span class="js-wp">6.5</span> or later</dd>
+          <dt>PHP</dt><dd><span class="js-php">7.4</span> or later</dd>
+          <dt>Online providers</dt><dd>Your own account with each one you connect</dd>
+        </dl>
+        <p class="cp-note">New to CheckMate? It is free: check-in, secure children's pickup, registration and volunteer schedules from phones.</p>
+        <div class="cp-corelinks">
+          <a class="cp-corelink" href="https://checkmate.cielocloud.org/" target="_top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>CheckMate website</a>
+          <a class="cp-corelink" href="https://checkmate.cielocloud.org/#features" target="_top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>CheckMate features</a>
+          <a class="cp-corelink" href="https://checkmate.cielocloud.org/guide/" target="_top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>CheckMate help guide</a>
+          <a class="cp-corelink" href="https://checkmate.cielocloud.org/#install" target="_top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Install CheckMate</a>
+        </div>
+      </div>
+    </div>
+    <h3 style="margin-top:48px;font-size:22px">Set up in three steps</h3>
+    <ol class="cp-steps">
+      <li class="cp-card cp-reveal"><h3>Install both plugins</h3><p>Install and activate CheckMate, then this add-on. WordPress won't activate the add-on without CheckMate.</p></li>
+      <li class="cp-card cp-reveal"><h3>Settings → Payments</h3><p>In CheckMate → Settings → Payments, pick the currency, add your Tithe.ly or Pushpay giving page, and connect any providers (sandbox first).</p></li>
+      <li class="cp-card cp-reveal"><h3>Price an activity</h3><p>Edit an activity, turn on registration, set the Price per person and choose how people pay. An online provider needs a price.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="developers" class="cp-band">
+  <div class="cp-wrap">
+    <span class="cp-kicker">Developers</span>
+    <h2>Add your own provider</h2>
+    <p class="cp-lead">Every provider is a small class. Subclass <span class="cp-inline">Chkm_Pay_Gateway</span> and return an instance from the <span class="cp-inline">chkm_pay_gateways</span> filter; its key fields appear in Settings → Payments by themselves.</p>
+    <div class="cp-dev">
+      <div>
+        <div class="cp-code">
+          <button class="cp-copy" type="button" data-copy="cp-snippet">Copy</button>
+<pre id="cp-snippet"><span class="k">add_filter</span>( <span class="s">'chkm_pay_gateways'</span>, <span class="k">function</span> ( $list ) {
+	<span class="k">require_once</span> __DIR__ . <span class="s">'/class-my-pay-example.php'</span>;
+	$list[] = <span class="k">new</span> My_Pay_Example();
+	<span class="k">return</span> $list;
+} );
+
+<span class="k">class</span> My_Pay_Example <span class="k">extends</span> Chkm_Pay_Gateway {
+	<span class="k">public function</span> key()    { <span class="k">return</span> <span class="s">'example'</span>; }
+	<span class="k">public function</span> name()   { <span class="k">return</span> <span class="s">'Example Pay'</span>; }
+	<span class="k">public function</span> choice() { <span class="k">return</span> <span class="s">'Example Pay: card, marked paid automatically'</span>; }
+	<span class="k">public function</span> fields() {
+		<span class="k">return</span> <span class="k">array</span>( <span class="s">'key'</span> =&gt; <span class="k">array</span>( <span class="s">'label'</span> =&gt; <span class="s">'API key'</span>, <span class="s">'type'</span> =&gt; <span class="s">'secret'</span>, <span class="s">'required'</span> =&gt; <span class="k">true</span> ) );
+	}
+	<span class="c">// Start a checkout: return array( 'session' =&gt; …, 'redirect' =&gt; … ).</span>
+	<span class="k">public function</span> start( $event, $reg, $cents, $back ) { <span class="c">/* … */</span> }
+	<span class="c">// Paid? Return array( 'ref' =&gt; …, 'cents' =&gt; … ), null (not yet) or WP_Error.</span>
+	<span class="k">public function</span> check( $event, $reg, $session, <span class="k">array</span> $query ) { <span class="c">/* … */</span> }
+}</pre>
+        </div>
+      </div>
+      <div class="cp-card">
+        <h3>How it plugs in</h3>
+        <p>Only through CheckMate's add-on API: it registers on <code>chkm_loaded</code>, adds its fields with <code>chkm_activity_registration_fields</code>, saves them on <code>chkm_activity_saved</code> and adds the Pay box with <code>chkm_registration_status_extras</code>.</p>
+        <h3>REST endpoints</h3>
+        <p>Two webhooks, for the providers that call back: <code>checkmate-payments/v1/stripe</code> (event <code>checkout.session.completed</code>) and <code>checkmate-payments/v1/mollie</code>.</p>
+        <p><a href="https://github.com/qrussell/checkmate-payments#readme" target="_top">Read the README on GitHub</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="privacy">
+  <div class="cp-wrap">
+    <span class="cp-kicker">Data and privacy</span>
+    <h2>What leaves your site, and what stays</h2>
+    <p class="cp-lead">Nothing is sent until someone presses Pay with a provider you connected. There is no tracking and no service of ours in between.</p>
+    <div class="cp-scroll" tabindex="0" role="region" aria-label="Data table">
+      <table class="cp-table">
+        <thead><tr><th scope="col">What</th><th scope="col">Details</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Sent to a provider</th><td>Only to the one the activity uses, when the person presses Pay: the amount, the activity's name and the registration's confirmation code, plus the payer's email for Stripe, Square, Authorize.net and Razorpay (and the contact name for Razorpay) when there is one.</td></tr>
+          <tr><th scope="row">Card numbers</th><td>Never reach your site: people pay on the provider's page, or in Braintree's own secure fields loaded from Braintree.</td></tr>
+          <tr><th scope="row">Giving pages and links</th><td>Open your page in a new tab. Only what you put in the link (such as <span class="cp-inline">{amount}</span> and <span class="cp-inline">{code}</span>) goes with it.</td></tr>
+          <tr><th scope="row">Stored on your site</th><td>Tables <span class="cp-inline">wp_chkm_pay_activities</span> and <span class="cp-inline">wp_chkm_pay_registrations</span>, and the option <span class="cp-inline">chkm_pay_settings</span> with your keys.</td></tr>
+          <tr><th scope="row">Updates</th><td>Checked against this add-on's GitHub releases, like CheckMate.</td></tr>
+          <tr><th scope="row">Deactivate or delete</th><td>Deactivating keeps your settings and paid records. Deleting the add-on removes its tables, settings and cached data.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="faq" class="cp-band">
+  <div class="cp-wrap">
+    <span class="cp-kicker">Questions</span>
+    <h2>Before you install</h2>
+    <div class="cp-faq">
+      <details class="cp-card"><summary>Do I need an online provider?</summary><p>No. A payment link or a Tithe.ly or Pushpay giving page works with no provider keys; staff tick Paid on each registration.</p></details>
+      <details class="cp-card"><summary>How do refunds work?</summary><p>In the provider's own dashboard. Staff can untick Paid if needed.</p></details>
+      <details class="cp-card"><summary>When is a registration marked paid?</summary><p>Only when the full amount due has been paid. If a provider is disconnected later, the activity falls back to a payment link.</p></details>
+      <details class="cp-card"><summary>Does it cost anything?</summary><p>The add-on is GPL v2 or later. Your payment provider charges its own fees.</p></details>
+      <details class="cp-card"><summary>Where is the rest of the help?</summary><p>Everything about activities, registration and workspaces is in the <a href="https://checkmate.cielocloud.org/guide/" target="_top">CheckMate help guide</a>.</p></details>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="cp-wrap">
+    <span class="cp-kicker">Install</span>
+    <h2>Get CheckMate Payments</h2>
+    <div class="cp-install">
+      <div class="cp-card">
+        <ol>
+          <li>Install and activate <a href="https://checkmate.cielocloud.org/#install" target="_top">CheckMate</a> <span class="js-core">0.1.0-beta.22</span> or later.</li>
+          <li>Download <span class="cp-inline">checkmate-payments.zip</span> from the latest release.</li>
+          <li>Plugins → Add New → Upload Plugin, then activate it.</li>
+          <li>Go to CheckMate → Settings → Payments.</li>
+        </ol>
+        <p class="cp-ctas" style="margin:22px 0 0">
+          <a class="cp-btn cp-btn-main" href="https://github.com/qrussell/checkmate-payments/releases/latest" target="_top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download v<span class="js-version">0.1.0-beta.1</span></a>
+          <a class="cp-btn cp-btn-ghost" href="https://github.com/qrussell/checkmate-payments" target="_top">View on GitHub</a>
+        </p>
+      </div>
+      <div class="cp-card">
+        <h3>Updates and previews</h3>
+        <p class="cp-note">Updates arrive in Dashboard → Updates from the GitHub releases, like CheckMate's. This is a preview release: try it with each provider's sandbox or test mode before you take real payments.</p>
+        <div class="cp-code" style="margin-top:14px">
+          <button class="cp-copy" type="button" data-copy="cp-wpcli">Copy</button>
+<pre id="cp-wpcli">wp plugin install checkmate-payments.zip --activate</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="cp-foot">
+  <div class="cp-wrap cp-foot-in">
+    <div>
+      <div class="cp-foot-brand"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0d7a56"/><path d="M18 12h28v38l-4.7-3.5-4.6 3.5-4.7-3.5-4.7 3.5-4.6-3.5L18 50z" fill="#fbf8f1"/><path d="M24.5 30.5l5.5 5.5 10-11" fill="none" stroke="#0d7a56" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>CheckMate Payments</div>
+      <p>v<span class="js-version">0.1.0-beta.1</span> · GPL v2 or later</p>
+      <p>By <a href="https://cielocloud.org/" target="_top">Cielo Cloud Plugins</a></p>
+    </div>
+    <div>
+      <h2>Payments</h2>
+      <ul>
+        <li><a href="https://github.com/qrussell/checkmate-payments" target="_top">GitHub</a></li>
+        <li><a href="https://github.com/qrussell/checkmate-payments/releases" target="_top">Releases</a></li>
+        <li><a href="https://github.com/qrussell/checkmate-payments#readme" target="_top">README</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>CheckMate</h2>
+      <ul>
+        <li><a href="https://checkmate.cielocloud.org/" target="_top">CheckMate website</a></li>
+        <li><a href="https://checkmate.cielocloud.org/guide/" target="_top">Help guide</a></li>
+        <li><a href="https://checkmate.cielocloud.org/#install" target="_top">Install CheckMate</a></li>
+        <li><a href="https://github.com/qrussell/checkmate-checkin" target="_top">CheckMate on GitHub</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<script>(function(){var h=document.querySelector('.site-header'),b=h&&h.querySelector('[aria-controls="site-nav"]'),nav=document.getElementById('site-nav');if(!b||!nav)return;
+function set(o){h.classList.toggle('nav-open',o);b.setAttribute('aria-expanded',String(o));b.setAttribute('aria-label',o?'Close menu':'Menu')}
+b.addEventListener('click',function(){set(b.getAttribute('aria-expanded')!=='true')});
+nav.addEventListener('click',function(e){if(e.target.closest('a'))set(false)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&h.classList.contains('nav-open')){set(false);b.focus()}});
+matchMedia('(min-width: 861px)').addEventListener('change',function(e){if(e.matches)set(false)});
+if('IntersectionObserver' in window){var links={};nav.querySelectorAll('a[href^="#"]').forEach(function(a){links[a.getAttribute('href').slice(1)]=a});
+var io=new IntersectionObserver(function(es){es.forEach(function(en){var a=links[en.target.id];if(a&&en.isIntersecting){nav.querySelectorAll('a').forEach(function(x){x.removeAttribute('aria-current')});a.setAttribute('aria-current','true')}})},{rootMargin:'-45% 0px -50% 0px'});
+Object.keys(links).forEach(function(id){var s=document.getElementById(id);if(s)io.observe(s)})}})();</script>
+<script>
+(function () {
+  var d = document.documentElement;
+  // One version, one place: <html data-version>. Requirements from the plugin header and readme.
+  var VERSION = d.getAttribute('data-version');
+  var REQ = { core: '0.1.0-beta.22', wp: '6.5', php: '7.4' };
+  function fill(sel, v) { document.querySelectorAll(sel).forEach(function (el) { el.textContent = v; }); }
+  fill('.js-version', VERSION); fill('.js-core', REQ.core); fill('.js-wp', REQ.wp); fill('.js-php', REQ.php);
+  if (window.fetch) {
+    fetch('https://api.github.com/repos/qrussell/checkmate-payments/releases/latest').then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (j && j.tag_name) fill('.js-version', String(j.tag_name).replace(/^v/, '')); }).catch(function () {});
+  }
+
+  // Theme switch: Auto -> Light -> Dark.
+  var tb = document.querySelector('.cp-theme');
+  function paint(mode) {
+    if (!tb) return;
+    ['auto', 'light', 'dark'].forEach(function (m) { var g = tb.querySelector('.cp-t-' + m); if (g) g.style.display = m === mode ? '' : 'none'; });
+    tb.setAttribute('aria-label', 'Theme: ' + mode.charAt(0).toUpperCase() + mode.slice(1));
+  }
+  if (tb && window.gpTheme) {
+    paint(gpTheme.get());
+    tb.addEventListener('click', function () { var n = { auto: 'light', light: 'dark', dark: 'auto' }[gpTheme.get()] || 'auto'; gpTheme.set(n); });
+    document.addEventListener('gp:theme', function (e) { paint(e.detail.mode); });
+  }
+
+  // Copy buttons.
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-copy]'); if (!btn) return;
+    var src = document.getElementById(btn.getAttribute('data-copy')); if (!src) return;
+    var done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy'; }, 1600); };
+    if (navigator.clipboard) navigator.clipboard.writeText(src.textContent).then(done, function () {}); else done();
+  });
+
+  // Reveal on scroll (content stays visible without JS).
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if ('IntersectionObserver' in window && !reduce) {
+    d.classList.add('cp-js');
+    var ro = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('cp-in'); ro.unobserve(en.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('.cp-reveal').forEach(function (el) { ro.observe(el); });
+  }
+
+  // Pay box demo: same wording as the add-on (includes/checkout.php and the gateway classes).
+  var PRICE = 4500, state = { way: 'stripe', people: 3, paid: false };
+  var WAYS = {
+    link: { link: true, label: 'Pay now' },
+    tithely: { link: true, label: 'Give with Tithe.ly' },
+    pushpay: { link: true, label: 'Give with Pushpay' },
+    stripe: { name: 'Stripe', label: 'Pay by card' },
+    paypal: { name: 'PayPal', label: 'Pay with PayPal' },
+    square: { name: 'Square', label: 'Pay by card' },
+    authorizenet: { name: 'Authorize.net', label: 'Pay by card' },
+    braintree: { name: 'Braintree', label: 'Pay by card', note: 'Your card details go straight to Braintree, our secure payment provider.' },
+    mollie: { name: 'Mollie', label: 'Pay now' },
+    razorpay: { name: 'Razorpay', label: 'Pay now' }
+  };
+  var amt = document.getElementById('cp-amt'), btn = document.getElementById('cp-paybtn'), note = document.getElementById('cp-paynote'),
+      area = document.getElementById('cp-pay-area'), paid = document.getElementById('cp-paid'),
+      sPpl = document.getElementById('cp-s-ppl'), sTick = document.getElementById('cp-s-tick'), sSum = document.getElementById('cp-s-sum');
+  if (!amt || !btn) return;
+  function money(c) { return '$' + (c / 100).toFixed(2); }
+  function render() {
+    var w = WAYS[state.way], total = PRICE * state.people;
+    amt.textContent = state.people > 1 ? money(total) + ' (' + state.people + ' × ' + money(PRICE) + ')' : money(total);
+    btn.textContent = w.label;
+    note.textContent = w.link
+      ? 'Opens the payment page in a new tab. If it asks for a note, add your confirmation code K7QP4M. Staff mark your registration paid once the payment comes in.'
+      : (w.note || 'You pay on ' + w.name + '\'s secure page, then come back here.');
+    area.hidden = state.paid; paid.hidden = !state.paid;
+    sPpl.textContent = String(state.people);
+    sTick.setAttribute('aria-pressed', String(state.paid)); sTick.textContent = state.paid ? 'Paid' : 'Mark paid';
+    sSum.textContent = state.paid ? 'Not paid yet: 0 registrations.' : 'Not paid yet: 1 registration.';
+  }
+  document.querySelectorAll('[role="radiogroup"][data-group]').forEach(function (g) {
+    var items = Array.prototype.slice.call(g.querySelectorAll('[role="radio"]'));
+    function pick(it, focus) {
+      items.forEach(function (x) { var on = x === it; x.setAttribute('aria-checked', String(on)); x.tabIndex = on ? 0 : -1; });
+      if (focus) it.focus();
+      var v = it.getAttribute('data-v');
+      if (g.getAttribute('data-group') === 'way') state.way = v; else state.people = parseInt(v, 10);
+      state.paid = false; render();
+    }
+    items.forEach(function (it) {
+      it.tabIndex = it.getAttribute('aria-checked') === 'true' ? 0 : -1;
+      it.addEventListener('click', function () { pick(it, false); });
+      it.addEventListener('keydown', function (e) {
+        var i = items.indexOf(it), n = null;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') n = items[(i + 1) % items.length];
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') n = items[(i - 1 + items.length) % items.length];
+        if (n) { e.preventDefault(); pick(n, true); }
+      });
+    });
+  });
+  // An online provider marks it paid by itself; a link or giving page waits for the staff tick.
+  btn.addEventListener('click', function () {
+    if (WAYS[state.way].link) { note.textContent = 'Demo: the giving page would open in a new tab. Now tick Paid as staff, below left.'; return; }
+    state.paid = true; render();
+  });
+  sTick.addEventListener('click', function () { state.paid = !state.paid; render(); });
+  render();
+})();
+</script>
+</body>
+</html>
