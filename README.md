@@ -11,7 +11,7 @@ People always pay on the provider's own page or secure fields: card numbers neve
 
 ## Setting up
 
-The full walk-through, with every setting and the CheckMate settings it depends on, is the **[Payments help guide](docs/guide/README.md)**.
+The full walk-through, with every setting and the CheckMate settings it depends on, is **[Taking payments with CheckMate Payments](https://github.com/qrussell/checkmate-checkin/blob/main/docs/guide/payments.md)** in the CheckMate help guide.
 
 1. Install and activate CheckMate (0.1.0-beta.22 or later), then this add-on.
 2. **CheckMate → Settings → Payments**: pick the currency, add your Tithe.ly or Pushpay giving page, and connect any providers.
