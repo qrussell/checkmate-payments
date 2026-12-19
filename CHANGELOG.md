@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0-beta.1 (unreleased)
+## 0.1.0-beta.1 (2026-12-19)
 
 First preview of CheckMate Payments, the add-on that takes payment for CheckMate activity registrations. Online payment used to be part of CheckMate; it now lives here, so sites that don't take payments keep a smaller CheckMate.
 
@@ -16,3 +16,4 @@ First preview of CheckMate Payments, the add-on that takes payment for CheckMate
 ### Upgrading
 
 - Needs CheckMate 0.1.0-beta.22 or later, which adds the add-on API. There are no live sites using CheckMate's old built-in payments, so nothing is carried over.
+- Each provider was tested only against sample answers, not live accounts: before taking real payments, make one test payment in that provider's sandbox or test mode.
