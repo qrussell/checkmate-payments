@@ -12,6 +12,7 @@ First preview of CheckMate Payments, the add-on that takes payment for CheckMate
 - **Price per person**, a Not paid yet count and a Paid column on each activity's registrations, the Pay link in confirmation emails, Paid and Amount paid columns in the registrations CSV, and payments in the workspace log.
 - **License for updates.** CheckMate → Settings → Payments ends with a License box: enter the email and key from your license email. A license from Cielo Cloud brings updates; the add-on works fully without one, and sites without one still see that a new version exists. Updates come through Cielo Cloud's license server from the GitHub releases (no separate updater); what is sent is listed under External services in readme.txt. Deleting the add-on frees the license.
 - **Spanish** (Spain and Mexico).
+- `cielo-license.json` describes the add-on's product for Cielo Cloud's license server (paid licenses, lifetime updates, one site; sites without a license see new versions). Not part of the plugin zip.
 
 ### Upgrading
 
