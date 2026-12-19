@@ -11,7 +11,7 @@ POT="languages/$DOMAIN.pot"
 
 wp i18n make-pot . "$POT" \
     --slug="$DOMAIN" --domain="$DOMAIN" \
-    --exclude=plugin-update-checker,tests,docs,bin,vendor,dist,languages \
+    --exclude=tests,docs,bin,vendor,dist,languages \
     --headers='{"Report-Msgid-Bugs-To":"https://github.com/qrussell/checkmate-payments/issues"}'
 
 for po in languages/"$DOMAIN"-*.po; do

@@ -10,6 +10,7 @@ First preview of CheckMate Payments, the add-on that takes payment for CheckMate
 - **Tithe.ly and Pushpay giving buttons.** Set your giving page link and button text once in Settings; activities can then show a Pay button that opens it. Add `{amount}` and `{code}` to the link to fill in the amount due and the confirmation code. Staff tick **Paid** once the gift comes in.
 - **Payment links** to any other page (Kindrid, a bank's pay page), with the same `{amount}` and `{code}` placeholders and the staff **Paid** tick.
 - **Price per person**, a Not paid yet count and a Paid column on each activity's registrations, the Pay link in confirmation emails, Paid and Amount paid columns in the registrations CSV, and payments in the workspace log.
+- **License for updates.** CheckMate → Settings → Payments ends with a License box: enter the email and key from your license email. A license from Cielo Cloud brings updates; the add-on works fully without one, and sites without one still see that a new version exists. Updates come through Cielo Cloud's license server from the GitHub releases (no separate updater); what is sent is listed under External services in readme.txt. Deleting the add-on frees the license.
 - **Spanish** (Spain and Mexico).
 
 ### Upgrading

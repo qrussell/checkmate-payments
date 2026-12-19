@@ -10,6 +10,8 @@
  * Author:      Cielo Cloud Plugins
  * Author URI:  https://cielocloud.org/
  * License:     GPL v2 or later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
+ * Update URI:  https://checkmate.cielocloud.org/checkmate-payments/
  * Text Domain: checkmate-payments
  * Domain Path: /languages
  */
@@ -78,15 +80,10 @@ function chkm_pay_needs_checkmate() {
 	echo '<div class="notice notice-warning"><p>' . esc_html__( 'CheckMate Payments needs the CheckMate plugin. Install and activate CheckMate to use it.', 'checkmate-payments' ) . '</p></div>';
 }
 
-// GitHub update checker: installs the checkmate-payments.zip asset of the
-// latest GitHub release (built by .github/workflows/release.yml).
-if ( file_exists( CHKM_PAY_DIR . 'plugin-update-checker/plugin-update-checker.php' ) ) {
-	require_once CHKM_PAY_DIR . 'plugin-update-checker/plugin-update-checker.php';
-	$chkm_pay_update_checker = \YahnisElsts\PluginUpdateChecker\v5\PucFactory::buildUpdateChecker(
-		'https://github.com/qrussell/checkmate-payments/',
-		__FILE__,
-		'checkmate-payments'
-	);
-	$chkm_pay_update_checker->setBranch( 'main' );
-	$chkm_pay_update_checker->getVcsApi()->enableReleaseAssets( '/checkmate-payments\.zip$/' );
+// License and updates: through Cielo Cloud's license server (includes/license.php),
+// which points at the GitHub releases of qrussell/checkmate-payments. Loaded
+// here, not on chkm_loaded, so updates work while CheckMate is off. Guarded so
+// a build without the license files still loads.
+if ( file_exists( CHKM_PAY_DIR . 'includes/license.php' ) ) {
+	require_once CHKM_PAY_DIR . 'includes/license.php';
 }

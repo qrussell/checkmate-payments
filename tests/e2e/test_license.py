@@ -1,0 +1,80 @@
+"""CheckMate Payments' license for updates, through Cielo Cloud's license server.
+
+Drives the add-on's license client with CheckMate's e2e helpers
+(site/license-drive.php with "addon": "pay") against CheckMate's pretend
+server and pretend GitHub (site/license-mock.php). Nothing here reaches the
+network. CheckMate's own tests/e2e/test_license.py covers the client in depth;
+these check the add-on's settings: its product, paid-only updates and its box.
+"""
+import json
+import os
+import subprocess
+
+import pytest
+
+from conftest import E2E_DIR, SITE
+
+
+def drive(steps, mode=None, domain=''):
+    out = subprocess.run(['php', os.path.join(SITE, 'license-drive.php'),
+                          json.dumps({'domain': domain, 'mode': mode or {}, 'do': steps, 'addon': 'pay'})],
+                         capture_output=True, text=True, check=True, cwd=SITE)
+    return {name: result for name, result in json.loads(out.stdout)}
+
+
+def calls():
+    path = os.path.join(E2E_DIR, 'license.log')
+    with open(path) as f:
+        rows = [json.loads(line) for line in f if line.strip()]
+    open(path, 'w').close()
+    return rows
+
+
+@pytest.fixture(autouse=True)
+def clean():
+    drive([['deactivate']])
+    calls()
+    yield
+    drive([['deactivate']])
+    calls()
+
+
+def test_without_a_license_new_versions_show_but_do_not_install():
+    r = drive([['check'], ['update'], ['download'], ['active']])
+    assert r['check']['status'] == 'no_license'
+    assert r['update']['new_version'] == '9.9.9' and r['update']['package'] == ''
+    assert r['download'] == 'license_package'
+    assert r['active']['active'] is False
+    body = [c['body'] for c in calls() if c['host'] != 'github'][0]
+    assert body['plugin'] == 'checkmate-payments' and body['license_key'] == '' and body['email'] == ''
+
+
+def test_a_license_brings_updates():
+    r = drive([['activate', 'pat@example.com', 'PAY-GOOD'], ['active'], ['update'], ['download']])
+    assert r['activate'] is True and r['active'] == {'active': True, 'updates': True}
+    assert r['update']['package'].startswith('https://github.com/qrussell/checkmate-payments/releases/download/')
+    assert r['download'] == 'pretend-zip'
+    sent = [c['body'] for c in calls() if c['host'] != 'github']
+    assert all(b['plugin'] == 'checkmate-payments' for b in sent)
+    assert all(sorted(b) == ['domain', 'email', 'license_key', 'plugin', 'version'] for b in sent)
+
+
+def test_a_checkmate_key_does_not_work_for_payments():
+    r = drive([['activate', 'pat@example.com', 'CHKM-GOOD-1']])
+    assert r['activate'] == 'license_wrong_plugin'
+
+
+def test_license_box_and_plugins_link(visitor):
+    v = visitor('desktop', user='admin')
+    v.go('/wp-admin/admin.php?page=chkm-settings')
+    box = v.page.locator('#chkm_pay_license')
+    assert box.is_visible()
+    assert 'The add-on keeps working without one.' in v.text()
+    assert box.get_by_role('button', name='Get license').count() == 0  # Paid licenses only.
+    assert box.get_by_role('button', name='Activate').is_visible()
+    v.go('/wp-admin/plugins.php')
+    row = 'tr[data-plugin="checkmate-payments/checkmate-payments.php"] a'
+    assert v.page.locator(row, has_text='Add license for updates').count() == 1
+    drive([['activate', 'pat@example.com', 'PAY-GOOD']])
+    v.go('/wp-admin/plugins.php')
+    assert v.page.locator(row, has_text='Add license for updates').count() == 0

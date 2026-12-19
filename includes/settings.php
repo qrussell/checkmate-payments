@@ -99,6 +99,9 @@ function chkm_pay_render_settings() {
 		<?php submit_button( __( 'Save payment settings', 'checkmate-payments' ) ); ?>
 	</form>
 	<?php
+	if ( function_exists( 'chkm_pay_render_license_box' ) ) {
+		chkm_pay_render_license_box();
+	}
 }
 
 /**

@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-18T05:22:05+00:00\n"
+"POT-Creation-Date: 2026-12-18T23:37:20+00:00\n"
 "Project-Id-Version: CheckMate Payments 0.1.0-beta.1\n"
 "Report-Msgid-Bugs-To: https://github.com/qrussell/checkmate-payments/issues\n"
 "X-Domain: checkmate-payments\n"
@@ -39,7 +39,7 @@ msgstr ""
 msgid "https://cielocloud.org/"
 msgstr ""
 
-#: checkmate-payments.php:78
+#: checkmate-payments.php:80
 msgid "CheckMate Payments needs the CheckMate plugin. Install and activate CheckMate to use it."
 msgstr ""
 
@@ -111,6 +111,7 @@ msgstr ""
 
 #. translators: %s: amount
 #: includes/checkout.php:312
+#: includes/class-chkm-pay-license-client.php:864
 #: includes/gateways/class-chkm-pay-authorizenet.php:117
 msgid "Cancel"
 msgstr ""
@@ -129,6 +130,200 @@ msgstr ""
 #: includes/class-chkm-pay-gateway.php:88
 #, php-format
 msgid "You pay on %s's secure page, then come back here."
+msgstr ""
+
+#: includes/class-chkm-pay-license-client.php:240
+#: includes/class-chkm-pay-license-client.php:474
+#: includes/class-chkm-pay-license-client.php:790
+#: includes/class-chkm-pay-license-client.php:966
+msgid "The license server did not answer. Please try again later."
+msgstr ""
+
+#: includes/class-chkm-pay-license-client.php:269
+msgid "The license server is busy. Please try again in a few minutes."
+msgstr ""
+
+#: includes/class-chkm-pay-license-client.php:340
+msgid "Enter the email address and the key from your license email."
+msgstr ""
+
+#: includes/class-chkm-pay-license-client.php:378
+msgid "The key was removed from this site, but the license server could not be reached to free it. Free the site on the store's My licenses page before activating elsewhere."
+msgstr ""
+
+#: includes/class-chkm-pay-license-client.php:470
+msgid "Too many requests just now. Please try again later."
+msgstr ""
+
+#: includes/class-chkm-pay-license-client.php:490
+msgid "Enter the email address the license should go to."
+msgstr ""
+
+#: includes/class-chkm-pay-license-client.php:571
+msgid "The request ran out before it was confirmed. Click Get license again."
+msgstr ""
+
+#: includes/class-chkm-pay-license-client.php:762
+msgid "The downloaded update does not match the one the license server announced, so it was not installed."
+msgstr ""
+
+#: includes/class-chkm-pay-license-client.php:786
+msgid "Active on this site."
+msgstr ""
+
+#: includes/class-chkm-pay-license-client.php:788
+msgid "Your license's plan does not include updates. Upgrade it on the store to get new versions."
+msgstr ""
+
+#: includes/class-chkm-pay-license-client.php:792
+msgid "Not active on this site. Click Activate."
+msgstr ""
+
+#. translators: %s: the site that holds the license
+#: includes/class-chkm-pay-license-client.php:795
+#, php-format
+msgid "This license is already active on %s. Deactivate it there first, or free that site on the store's My licenses page."
+msgstr ""
+
+#: includes/class-chkm-pay-license-client.php:795
+msgid "another site"
+msgstr ""
+
+#: includes/class-chkm-pay-license-client.php:797
+msgid "This license has ended. The plugin keeps working; updates need a renewed license."
+msgstr ""
+
+#: includes/class-chkm-pay-license-client.php:799
+msgid "This license has been turned off. Please contact the store."
+msgstr ""
+
+#: includes/class-chkm-pay-license-client.php:801
+msgid "This key belongs to a different email address. Use the email the key was sent to."
+msgstr ""
+
+#: includes/class-chkm-pay-license-client.php:804
+msgid "This key was not found for this plugin. Check the key in your license email."
+msgstr ""
+
+#: includes/class-chkm-pay-license-client.php:806
+msgid "No license yet. The plugin works without one; a license brings updates."
+msgstr ""
+
+#: includes/class-chkm-pay-license-client.php:824
+msgid "License"
+msgstr ""
+
+#: includes/class-chkm-pay-license-client.php:831
+#: includes/class-chkm-pay-license-client.php:951
+#: includes/class-chkm-pay-license-client.php:960
+msgid "License activated. This site now gets updates."
+msgstr ""
+
+#: includes/class-chkm-pay-license-client.php:834
+msgid "The license server has not answered for more than 30 days. The plugin keeps working; updates resume once it answers again."
+msgstr ""
+
+#: includes/class-chkm-pay-license-client.php:839
+msgid "Status:"
+msgstr ""
+
+#. translators: 1: plan, 2: what it includes, such as "updates, templates"
+#: includes/class-chkm-pay-license-client.php:843
+#, php-format
+msgid "Plan: %1$s (%2$s)"
+msgstr ""
+
+#: includes/class-chkm-pay-license-client.php:845
+msgid "Lifetime"
+msgstr ""
+
+#. translators: %s: date
+#: includes/class-chkm-pay-license-client.php:845
+#, php-format
+msgid "Through %s"
+msgstr ""
+
+#: includes/class-chkm-pay-license-client.php:855
+msgid "Waiting for your order. Finish the purchase in the store's checkout; the license turns on here by itself once it is paid."
+msgstr ""
+
+#. translators: %s: email address
+#: includes/class-chkm-pay-license-client.php:858
+#, php-format
+msgid "We emailed a link to %s. Open it and click Confirm; the license turns on here by itself."
+msgstr ""
+
+#: includes/class-chkm-pay-license-client.php:863
+#: includes/class-chkm-pay-license-client.php:920
+msgid "Check now"
+msgstr ""
+
+#: includes/class-chkm-pay-license-client.php:886
+msgid "Email for the license"
+msgstr ""
+
+#: includes/class-chkm-pay-license-client.php:890
+msgid "Get license"
+msgstr ""
+
+#: includes/class-chkm-pay-license-client.php:893
+msgid "Buy a license"
+msgstr ""
+
+#. translators: %s: this site's domain
+#: includes/class-chkm-pay-license-client.php:899
+#, php-format
+msgid "Sends the email and this site's address (%s) to the license server. You get an email with a link to confirm; nothing else to copy or paste."
+msgstr ""
+
+#: includes/class-chkm-pay-license-client.php:902
+msgid "Already have a key?"
+msgstr ""
+
+#: includes/class-chkm-pay-license-client.php:904
+msgid "License email"
+msgstr ""
+
+#: includes/class-chkm-pay-license-client.php:905
+msgid "License key"
+msgstr ""
+
+#. translators: %s: this site's domain
+#: includes/class-chkm-pay-license-client.php:909
+#, php-format
+msgid "Activating sends the email, the key and this site's address (%s) to the license server."
+msgstr ""
+
+#: includes/class-chkm-pay-license-client.php:911
+msgid "Get a key"
+msgstr ""
+
+#: includes/class-chkm-pay-license-client.php:915
+msgid "Activate"
+msgstr ""
+
+#: includes/class-chkm-pay-license-client.php:921
+msgid "Deactivate on this site"
+msgstr ""
+
+#: includes/class-chkm-pay-license-client.php:932
+msgid "Sorry, you are not allowed to do that."
+msgstr ""
+
+#: includes/class-chkm-pay-license-client.php:948
+msgid "Check your email and click the link in it."
+msgstr ""
+
+#: includes/class-chkm-pay-license-client.php:951
+msgid "Not confirmed yet."
+msgstr ""
+
+#: includes/class-chkm-pay-license-client.php:954
+msgid "Request cancelled."
+msgstr ""
+
+#: includes/class-chkm-pay-license-client.php:963
+msgid "License deactivated on this site. You can now activate it on another site."
 msgstr ""
 
 #. translators: %d: HTTP status code
@@ -291,6 +486,24 @@ msgstr ""
 #: includes/gateways/class-chkm-pay-stripe.php:50
 #, php-format
 msgid "So a payment is marked even when someone closes the page before coming back: in Stripe, Developers → Webhooks → Add endpoint, address %s, event checkout.session.completed. Then paste its signing secret here."
+msgstr ""
+
+#: includes/license.php:100
+msgid "A license brings new versions of CheckMate Payments to this site. The add-on keeps working without one. One license works on one site at a time: moving to a new domain, deactivate here first, then activate on the new site."
+msgstr ""
+
+#: includes/license.php:101
+msgid "\"Lifetime updates\" means updates for as long as Cielo Cloud offers them. Cielo Cloud may stop support or updates for CheckMate Payments at its sole discretion, after giving license holders at least one year's notice. The add-on keeps working on your site either way."
+msgstr ""
+
+#. translators: %s: link to the GitHub issues page
+#: includes/license.php:105
+#, php-format
+msgid "Found a problem or have an idea? <a href=\"%s\" target=\"_blank\" rel=\"noopener\">Report it on GitHub</a>. Anyone can, with or without a license."
+msgstr ""
+
+#: includes/license.php:123
+msgid "Add license for updates"
 msgstr ""
 
 #. translators: %s: Tithe.ly or Pushpay
@@ -476,6 +689,6 @@ msgstr ""
 msgid "Save payment settings"
 msgstr ""
 
-#: includes/settings.php:144
+#: includes/settings.php:147
 msgid "You do not have permission to do that."
 msgstr ""

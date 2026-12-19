@@ -10,6 +10,16 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
 
+// License: free it on the license server so it can be used on another site.
+if ( file_exists( __DIR__ . '/includes/license.php' ) ) {
+	if ( ! defined( 'CHKM_PAY_FILE' ) ) {
+		define( 'CHKM_PAY_FILE', __DIR__ . '/checkmate-payments.php' );
+	}
+	require_once __DIR__ . '/includes/license.php';
+	chkm_pay_license_client()->deactivate();
+}
+delete_option( 'chkm_pay_license' );
+
 global $wpdb;
 foreach ( array( 'activities', 'registrations' ) as $chkm_pay_name ) {
 	$wpdb->query( 'DROP TABLE IF EXISTS `' . esc_sql( $wpdb->prefix . 'chkm_pay_' . $chkm_pay_name ) . '`' ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery
