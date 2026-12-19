@@ -1,0 +1,19 @@
+{
+  "slug": "checkmate-payments",
+  "name": "CheckMate Payments",
+  "repo": "",
+  "free_from": "",
+  "free_until": "",
+  "free_expires": "",
+  "paid_expires": "",
+  "sites": 1,
+  "buy_url": "",
+  "woo_product_id": 0,
+  "updates_from": "github",
+  "updates_url": "",
+  "unlicensed": "notify",
+  "betas": "beta_sites",
+  "plans": {
+    "paid": { "name": "Paid", "sites": 1, "includes": ["updates"], "woo_product_id": 0 }
+  }
+}
