@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CheckMate Payments 0.1.0-beta.1\n"
 "Report-Msgid-Bugs-To: https://github.com/qrussell/checkmate-payments/issues\n"
-"POT-Creation-Date: 2026-12-18T23:37:16+00:00\n"
+"POT-Creation-Date: 2026-12-21T13:38:09+00:00\n"
 "PO-Revision-Date: 2026-12-18 05:22+0000\n"
 "Last-Translator: Cielo Cloud Plugins\n"
 "Language-Team: Spanish\n"
@@ -71,7 +71,8 @@ msgstr "Pago"
 msgid "%1$s (%2$d × %3$s)"
 msgstr "%1$s (%2$d × %3$s)"
 
-#: includes/checkout.php:172 includes/gateways/class-chkm-pay-mollie.php:33 includes/gateways/class-chkm-pay-razorpay.php:33
+#: includes/checkout.php:172 includes/gateways/class-chkm-pay-mollie.php:33
+#: includes/gateways/class-chkm-pay-razorpay.php:33
 msgid "Pay now"
 msgstr "Pagar ahora"
 
@@ -91,7 +92,8 @@ msgstr "Este enlace de inscripción ya no es válido."
 msgid "Opening %s…"
 msgstr "Abriendo %s…"
 
-#: includes/checkout.php:284 includes/gateways/class-chkm-pay-authorizenet.php:115
+#: includes/checkout.php:284
+#: includes/gateways/class-chkm-pay-authorizenet.php:115
 msgid "Continue"
 msgstr "Continuar"
 
@@ -108,7 +110,8 @@ msgid "Pay %s"
 msgstr "Pagar %s"
 
 #. translators: %s: amount
-#: includes/checkout.php:312 includes/class-chkm-pay-license-client.php:864 includes/gateways/class-chkm-pay-authorizenet.php:117
+#: includes/checkout.php:312 includes/class-chkm-pay-license-client.php:864
+#: includes/gateways/class-chkm-pay-authorizenet.php:117
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -128,7 +131,10 @@ msgstr "Pagar con %s"
 msgid "You pay on %s's secure page, then come back here."
 msgstr "Pagas en la página segura de %s y luego vuelves aquí."
 
-#: includes/class-chkm-pay-license-client.php:240 includes/class-chkm-pay-license-client.php:474 includes/class-chkm-pay-license-client.php:790 includes/class-chkm-pay-license-client.php:966
+#: includes/class-chkm-pay-license-client.php:240
+#: includes/class-chkm-pay-license-client.php:474
+#: includes/class-chkm-pay-license-client.php:790
+#: includes/class-chkm-pay-license-client.php:966
 msgid "The license server did not answer. Please try again later."
 msgstr "El servidor de licencias no respondió. Inténtalo de nuevo más tarde."
 
@@ -206,7 +212,9 @@ msgstr "Todavía no hay licencia. El plugin funciona sin ella; una licencia trae
 msgid "License"
 msgstr "Licencia"
 
-#: includes/class-chkm-pay-license-client.php:831 includes/class-chkm-pay-license-client.php:951 includes/class-chkm-pay-license-client.php:960
+#: includes/class-chkm-pay-license-client.php:831
+#: includes/class-chkm-pay-license-client.php:951
+#: includes/class-chkm-pay-license-client.php:960
 msgid "License activated. This site now gets updates."
 msgstr "Licencia activada. Este sitio ya recibe actualizaciones."
 
@@ -244,7 +252,8 @@ msgstr "Esperando tu pedido. Termina la compra en la caja de la tienda; la licen
 msgid "We emailed a link to %s. Open it and click Confirm; the license turns on here by itself."
 msgstr "Enviamos un enlace a %s. Ábrelo y haz clic en Confirmar; la licencia se activa aquí sola."
 
-#: includes/class-chkm-pay-license-client.php:863 includes/class-chkm-pay-license-client.php:920
+#: includes/class-chkm-pay-license-client.php:863
+#: includes/class-chkm-pay-license-client.php:920
 msgid "Check now"
 msgstr "Comprobar ahora"
 
@@ -326,7 +335,10 @@ msgstr "El proveedor respondió con el estado %d."
 msgid "Authorize.net: card or eCheck, marked paid automatically"
 msgstr "Authorize.net: tarjeta o eCheck, se marca como pagado automáticamente"
 
-#: includes/gateways/class-chkm-pay-authorizenet.php:34 includes/gateways/class-chkm-pay-braintree.php:37 includes/gateways/class-chkm-pay-square.php:36 includes/gateways/class-chkm-pay-stripe.php:33
+#: includes/gateways/class-chkm-pay-authorizenet.php:34
+#: includes/gateways/class-chkm-pay-braintree.php:37
+#: includes/gateways/class-chkm-pay-square.php:36
+#: includes/gateways/class-chkm-pay-stripe.php:33
 msgid "Pay by card"
 msgstr "Pagar con tarjeta"
 
@@ -342,7 +354,10 @@ msgstr "Clave de transacción"
 msgid "In the Merchant Interface: Account → Settings → API Credentials & Keys. Transaction Details API must be on (Account → Settings → Transaction Details API) so payments can be checked."
 msgstr "En Merchant Interface: Account → Settings → API Credentials & Keys. Transaction Details API debe estar activado (Account → Settings → Transaction Details API) para poder comprobar los pagos."
 
-#: includes/gateways/class-chkm-pay-authorizenet.php:52 includes/gateways/class-chkm-pay-braintree.php:65 includes/gateways/class-chkm-pay-paypal.php:46 includes/gateways/class-chkm-pay-square.php:55
+#: includes/gateways/class-chkm-pay-authorizenet.php:52
+#: includes/gateways/class-chkm-pay-braintree.php:65
+#: includes/gateways/class-chkm-pay-paypal.php:46
+#: includes/gateways/class-chkm-pay-square.php:55
 msgid "Sandbox (test payments only)"
 msgstr "Sandbox (solo pagos de prueba)"
 
@@ -490,6 +505,36 @@ msgstr "¿Encontraste un problema o tienes una idea? <a href=\"%s\" target=\"_bl
 msgid "Add license for updates"
 msgstr "Agregar licencia para actualizaciones"
 
+#: includes/license.php:145
+msgid "Check for updates"
+msgstr "Buscar actualizaciones"
+
+#: includes/license.php:160
+msgid "Sorry, you are not allowed to update plugins."
+msgstr "Lo siento, no tienes permiso para actualizar plugins."
+
+#. translators: %s: new version number
+#: includes/license.php:203
+#, php-format
+msgid "CheckMate Payments %s is available. Use \"update now\" below."
+msgstr "CheckMate Payments %s está disponible. Usa «actualizar ahora» abajo."
+
+#. translators: 1: new version number, 2: why it can't be installed
+#: includes/license.php:208
+#, php-format
+msgid "CheckMate Payments %1$s is available. %2$s"
+msgstr "CheckMate Payments %1$s está disponible. %2$s"
+
+#: includes/license.php:211
+msgid "CheckMate Payments could not reach the update server. Please try again later."
+msgstr "CheckMate Payments no pudo conectar con el servidor de actualizaciones. Inténtalo de nuevo más tarde."
+
+#. translators: %s: installed version number
+#: includes/license.php:216
+#, php-format
+msgid "CheckMate Payments is up to date (version %s)."
+msgstr "CheckMate Payments está al día (versión %s)."
+
 #. translators: %s: Tithe.ly or Pushpay
 #: includes/payments.php:82 includes/settings.php:49
 #, php-format
@@ -562,7 +607,8 @@ msgid_plural "Not paid yet: %d registrations."
 msgstr[0] "Sin pagar todavía: %d inscripción."
 msgstr[1] "Sin pagar todavía: %d inscripciones."
 
-#: includes/payments.php:465 includes/payments.php:515 includes/payments.php:589
+#: includes/payments.php:465 includes/payments.php:515
+#: includes/payments.php:589
 msgid "Paid"
 msgstr "Pagado"
 
