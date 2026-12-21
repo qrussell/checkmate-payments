@@ -124,3 +124,99 @@ function chkm_pay_license_action_link( $links ) {
 	}
 	return $links;
 }
+
+/* ---------- Plugins screen: Check for updates ---------- */
+
+add_filter( 'plugin_row_meta', 'chkm_pay_check_for_updates_link', 10, 2 );
+
+/**
+ * "Check for updates" on the add-on's Plugins row. WordPress asks the license
+ * server only every 12 hours; this asks right away.
+ *
+ * @param array  $links The row's meta links.
+ * @param string $file  The plugin file of the row.
+ * @return array
+ */
+function chkm_pay_check_for_updates_link( $links, $file ) {
+	if ( plugin_basename( CHKM_PAY_FILE ) !== $file || ! current_user_can( 'update_plugins' ) ) {
+		return $links;
+	}
+	$url     = wp_nonce_url( self_admin_url( 'plugins.php?chkm_pay_check_for_updates=1' ), 'chkm_pay_check_for_updates' );
+	$links[] = '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Check for updates', 'checkmate-payments' ) . '</a>';
+	return $links;
+}
+
+add_action( 'admin_init', 'chkm_pay_handle_check_for_updates' );
+
+/**
+ * Runs the check: asks the license server (and GitHub, where it points) again,
+ * refreshes WordPress's update list and comes back to Plugins with a notice.
+ */
+function chkm_pay_handle_check_for_updates() {
+	if ( empty( $_GET['chkm_pay_check_for_updates'] ) ) {
+		return;
+	}
+	if ( ! current_user_can( 'update_plugins' ) ) {
+		wp_die( esc_html__( 'Sorry, you are not allowed to update plugins.', 'checkmate-payments' ), 403 );
+	}
+	check_admin_referer( 'chkm_pay_check_for_updates' );
+
+	$basename = plugin_basename( CHKM_PAY_FILE );
+	$release  = chkm_pay_license_client()->latest( true );
+	delete_site_transient( 'update_plugins' );
+	wp_update_plugins();
+	$updates = get_site_transient( 'update_plugins' );
+	if ( ! is_object( $updates ) || empty( $updates->checked[ $basename ] ) ) {
+		// WordPress saves nothing when api.wordpress.org can't be reached. Save
+		// this plugin's entry anyway; the license client adds the update to it.
+		$header                = get_file_data( CHKM_PAY_FILE, array( 'Version' => 'Version' ) );
+		$updates               = is_object( $updates ) ? $updates : new stdClass();
+		$updates->last_checked = time();
+		$updates->checked      = array_merge( isset( $updates->checked ) ? (array) $updates->checked : array(), array( $basename => $header['Version'] ) );
+		set_site_transient( 'update_plugins', $updates );
+		$updates = get_site_transient( 'update_plugins' );
+	}
+	if ( is_object( $updates ) && isset( $updates->response[ $basename ] ) ) {
+		$result = empty( $updates->response[ $basename ]->package ) ? 'notactive' : 'update';
+	} else {
+		$result = null === $release ? 'error' : 'none';
+	}
+	wp_safe_redirect( add_query_arg( 'chkm_pay_update_check', $result, self_admin_url( 'plugins.php' ) ) );
+	exit;
+}
+
+add_action( 'admin_notices', 'chkm_pay_check_for_updates_notice' );
+add_action( 'network_admin_notices', 'chkm_pay_check_for_updates_notice' );
+
+/** The notice after Check for updates. */
+function chkm_pay_check_for_updates_notice() {
+	if ( empty( $_GET['chkm_pay_update_check'] ) || ! current_user_can( 'update_plugins' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only picks which notice to show.
+		return;
+	}
+	$result  = sanitize_key( wp_unslash( $_GET['chkm_pay_update_check'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$client  = chkm_pay_license_client();
+	$updates = get_site_transient( 'update_plugins' );
+	$base    = plugin_basename( CHKM_PAY_FILE );
+	$version = isset( $updates->response[ $base ]->new_version ) ? (string) $updates->response[ $base ]->new_version : '';
+	if ( 'update' === $result ) {
+		/* translators: %s: new version number */
+		$message = sprintf( __( 'CheckMate Payments %s is available. Use "update now" below.', 'checkmate-payments' ), $version );
+		$class   = 'notice-warning';
+	} elseif ( 'notactive' === $result ) {
+		$status = $client->is_active() ? 'no_updates' : $client->get()['status'];
+		/* translators: 1: new version number, 2: why it can't be installed */
+		$message = sprintf( __( 'CheckMate Payments %1$s is available. %2$s', 'checkmate-payments' ), $version, $client->status_text( $status ) );
+		$class   = 'notice-warning';
+	} elseif ( 'error' === $result ) {
+		$message = __( 'CheckMate Payments could not reach the update server. Please try again later.', 'checkmate-payments' );
+		$class   = 'notice-error';
+	} elseif ( 'none' === $result ) {
+		$header = get_file_data( CHKM_PAY_FILE, array( 'Version' => 'Version' ) );
+		/* translators: %s: installed version number */
+		$message = sprintf( __( 'CheckMate Payments is up to date (version %s).', 'checkmate-payments' ), $header['Version'] );
+		$class   = 'notice-success';
+	} else {
+		return;
+	}
+	echo '<div class="notice ' . esc_attr( $class ) . ' is-dismissible"><p>' . esc_html( $message ) . '</p></div>';
+}

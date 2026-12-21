@@ -78,3 +78,27 @@ def test_license_box_and_plugins_link(visitor):
     drive([['activate', 'pat@example.com', 'PAY-GOOD']])
     v.go('/wp-admin/plugins.php')
     assert v.page.locator(row, has_text='Add license for updates').count() == 0
+
+
+def test_check_for_updates_link(visitor):
+    v = visitor('desktop', user='admin')
+    v.go('/wp-admin/plugins.php')
+    link = v.page.locator('tr[data-plugin="checkmate-payments/checkmate-payments.php"] a', has_text='Check for updates')
+    assert link.count() == 1
+    # Without a license the new version shows, with why it can't be installed.
+    link.click()
+    v.page.wait_for_load_state()
+    assert 'chkm_pay_update_check=notactive' in v.page.url
+    assert 'CheckMate Payments 9.9.9 is available.' in v.text()
+    # With a license that brings updates, it can be installed.
+    drive([['activate', 'pat@example.com', 'PAY-GOOD']])
+    v.go('/wp-admin/plugins.php')
+    v.page.locator('tr[data-plugin="checkmate-payments/checkmate-payments.php"] a', has_text='Check for updates').click()
+    v.page.wait_for_load_state()
+    assert 'chkm_pay_update_check=update' in v.page.url
+
+
+def test_check_for_updates_needs_update_rights(visitor):
+    v = visitor('desktop', user='jordan')
+    v.go('/wp-admin/plugins.php?chkm_pay_check_for_updates=1')
+    assert 'not allowed' in v.text()

@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-18T23:37:20+00:00\n"
+"POT-Creation-Date: 2026-12-21T13:38:09+00:00\n"
 "Project-Id-Version: CheckMate Payments 0.1.0-beta.1\n"
 "Report-Msgid-Bugs-To: https://github.com/qrussell/checkmate-payments/issues\n"
 "X-Domain: checkmate-payments\n"
@@ -504,6 +504,36 @@ msgstr ""
 
 #: includes/license.php:123
 msgid "Add license for updates"
+msgstr ""
+
+#: includes/license.php:145
+msgid "Check for updates"
+msgstr ""
+
+#: includes/license.php:160
+msgid "Sorry, you are not allowed to update plugins."
+msgstr ""
+
+#. translators: %s: new version number
+#: includes/license.php:203
+#, php-format
+msgid "CheckMate Payments %s is available. Use \"update now\" below."
+msgstr ""
+
+#. translators: 1: new version number, 2: why it can't be installed
+#: includes/license.php:208
+#, php-format
+msgid "CheckMate Payments %1$s is available. %2$s"
+msgstr ""
+
+#: includes/license.php:211
+msgid "CheckMate Payments could not reach the update server. Please try again later."
+msgstr ""
+
+#. translators: %s: installed version number
+#: includes/license.php:216
+#, php-format
+msgid "CheckMate Payments is up to date (version %s)."
 msgstr ""
 
 #. translators: %s: Tithe.ly or Pushpay

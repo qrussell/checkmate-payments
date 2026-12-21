@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- **Check for updates on the Plugins screen.** The add-on's row has a **Check for updates** link that asks Cielo Cloud's license server right away instead of waiting up to 12 hours, then says whether a new version is available (and, without a license, why it can't be installed) or the add-on is up to date.
+
 ## 0.1.0-beta.1 (2026-12-19)
 
 First preview of CheckMate Payments, the add-on that takes payment for CheckMate activity registrations. Online payment used to be part of CheckMate; it now lives here, so sites that don't take payments keep a smaller CheckMate.
