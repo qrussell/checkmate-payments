@@ -41,6 +41,20 @@ cp "$SLUG.php" uninstall.php readme.txt LICENSE "$STAGE/"
 cp -R includes "$STAGE/"
 [ -d languages ] && cp -R languages "$STAGE/"
 
+# Every release keeps the Plugins row's "Check for updates" link. Without PHP
+# (GitLab's build job) the source is checked; with it, the link is drawn.
+if ! grep -q "'plugin_row_meta', 'chkm_pay_check_for_updates_link'" "$STAGE/includes/license.php" 2>/dev/null \
+    || ! grep -q "Check for updates" "$STAGE/includes/license.php"; then
+    echo "The zip would ship without the Plugins row's Check for updates link (includes/license.php)" >&2
+    exit 1
+fi
+if command -v php > /dev/null; then
+    if ! php tests/release/check-for-updates-link.php "$STAGE" | grep -qF '>Check for updates<'; then
+        echo "The built plugin does not draw the Check for updates link" >&2
+        exit 1
+    fi
+fi
+
 ( cd dist/stage && zip -qr "../$SLUG.zip" "$SLUG" )
 rm -rf dist/stage
 
