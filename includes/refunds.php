@@ -89,12 +89,16 @@ function chkm_pay_apply_refund( $reg, array $found ) {
 			'refund_checked_at' => $now,
 		)
 	);
-	$action = array(
-		'refunded'     => 'registration_refunded',
-		'partial'      => 'registration_refunded',
-		'disputed'     => 'registration_disputed',
-		'dispute_lost' => 'registration_dispute_lost',
-	)[ $next['state'] ] ?? ( 'disputed' === $before ? 'registration_dispute_won' : 'registration_refund_cleared' );
+	if ( 'disputed' === $before && in_array( $next['state'], array( '', 'partial' ), true ) ) {
+		$action = 'registration_dispute_won'; // Paid again, with any part refund kept.
+	} else {
+		$action = array(
+			'refunded'     => 'registration_refunded',
+			'partial'      => 'registration_refunded',
+			'disputed'     => 'registration_disputed',
+			'dispute_lost' => 'registration_dispute_lost',
+		)[ $next['state'] ] ?? 'registration_refund_cleared';
+	}
 	chkm_log(
 		$action,
 		(int) $reg->workspace_id,
