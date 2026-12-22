@@ -102,6 +102,36 @@ class Chkm_Pay_Mollie extends Chkm_Pay_Gateway {
 		return self::paid_from_payment( $reg, $answer['data'] );
 	}
 
+	/** @inheritDoc */
+	public function refunds( $ref ) {
+		if ( 0 !== strpos( (string) $ref, 'tr_' ) ) {
+			return null;
+		}
+		$answer = chkm_pay_request( 'GET', 'https://api.mollie.com/v2/payments/' . rawurlencode( $ref ), $this->headers() );
+		if ( is_wp_error( $answer ) ) {
+			return $answer;
+		}
+		if ( 200 !== $answer['code'] ) {
+			return new WP_Error( 'chkm_pay_mollie', chkm_pay_error_text( $answer ) );
+		}
+		return self::refunds_from_payment( $answer['data'] );
+	}
+
+	/**
+	 * Refunds and chargebacks in a Mollie payment. A chargeback at Mollie is
+	 * money already taken back, so it counts as lost.
+	 *
+	 * @param array $payment Mollie payment.
+	 * @return array{refunded: int, disputed: bool, lost: bool}
+	 */
+	public static function refunds_from_payment( array $payment ) {
+		return array(
+			'refunded' => chkm_pay_cents( $payment['amountRefunded']['value'] ?? 0 ),
+			'disputed' => false,
+			'lost'     => chkm_pay_cents( $payment['amountChargedBack']['value'] ?? 0 ) > 0,
+		);
+	}
+
 	/**
 	 * What a Mollie payment says was paid for a registration.
 	 *

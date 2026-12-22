@@ -110,6 +110,31 @@ class Chkm_Pay_Razorpay extends Chkm_Pay_Gateway {
 		return self::paid_from_link( $reg, $answer['data'] );
 	}
 
+	/** @inheritDoc */
+	public function refunds( $ref ) {
+		if ( 0 !== strpos( (string) $ref, 'pay_' ) ) {
+			return null;
+		}
+		$answer = chkm_pay_request( 'GET', 'https://api.razorpay.com/v1/payments/' . rawurlencode( $ref ), $this->headers() );
+		if ( is_wp_error( $answer ) ) {
+			return $answer;
+		}
+		if ( 200 !== $answer['code'] ) {
+			return new WP_Error( 'chkm_pay_razorpay', chkm_pay_error_text( $answer ) );
+		}
+		return self::refunds_from_payment( $answer['data'] );
+	}
+
+	/**
+	 * Refunds in a Razorpay payment.
+	 *
+	 * @param array $payment Razorpay payment.
+	 * @return array{refunded: int}
+	 */
+	public static function refunds_from_payment( array $payment ) {
+		return array( 'refunded' => (int) ( $payment['amount_refunded'] ?? 0 ) );
+	}
+
 	/**
 	 * What a Razorpay payment link says was paid for a registration.
 	 *

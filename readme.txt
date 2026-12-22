@@ -56,7 +56,7 @@ No. A payment link or a Tithe.ly or Pushpay giving page works with no provider k
 
 = How do refunds work? =
 
-In the provider's own dashboard. Staff can untick Paid if needed.
+You refund in the provider's own dashboard; CheckMate never sends money back. The add-on notices refunds and chargebacks by itself: Stripe (through its webhook) and Mollie at once, PayPal, Square and Razorpay within a day. A full refund or a chargeback marks the registration not paid and logs it; a part refund stays paid and shows the amount. With Authorize.net, Braintree, giving buttons and payment links, staff untick Paid.
 
 = What happens if I deactivate the add-on? =
 

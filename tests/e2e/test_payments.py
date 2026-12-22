@@ -1,7 +1,12 @@
 """CheckMate Payments in a browser: settings, an activity's payment choice,
 paying with every provider (their APIs answered by fake-providers.php), the
 giving buttons and the staff Paid tick."""
+import hashlib
+import hmac
+import json
 import re
+import time
+import urllib.request
 
 import pytest
 
@@ -60,7 +65,7 @@ def clean(fx):
     # Free the activity's places and the sign-up rate limit for the next test.
     sql("DELETE p FROM wp_chkm_registration_people p JOIN wp_chkm_registrations r ON r.id = p.registration_id WHERE r.email LIKE '%%@example.com' AND r.contact_name LIKE '% Payer'")
     sql("DELETE FROM wp_chkm_registrations WHERE contact_name LIKE '% Payer'")
-    sql("DELETE FROM wp_options WHERE option_name IN ('chkm_pay_settings', 'chkm_fake_pay')")
+    sql("DELETE FROM wp_options WHERE option_name IN ('chkm_pay_settings', 'chkm_fake_pay', 'chkm_fake_refund')")
     sql("DELETE FROM wp_options WHERE option_name LIKE '%chkm_rl_%'")
 
 
@@ -77,13 +82,12 @@ def test_settings_show_every_provider_and_keep_secrets(visitor, fx, clean):
     assert 'Active (version' in page.locator('table.chkm-addons').inner_text()
 
 
-@pytest.mark.parametrize('provider', list(PROVIDERS))
-def test_pay_online_with_each_provider(visitor, fx, clean, provider):
+def pay_online(visitor, fx, provider, name, settings=None):
+    """Set up a provider, register and pay $12.50 online with it."""
     admin = visitor('desktop', user='admin')
-    save_settings(admin, PROVIDERS[provider])
+    save_settings(admin, settings or PROVIDERS[provider])
     set_activity(admin, fx, provider, '12.50')
 
-    name = 'Pat' + provider.capitalize()
     guest, page = register(visitor, fx, name)
     box = page.locator('#chkm-payment')
     assert '$12.50' in box.inner_text()
@@ -107,6 +111,13 @@ def test_pay_online_with_each_provider(visitor, fx, clean, provider):
     assert 'Payment received' in page.locator('#chkm-payment').inner_text(), page.locator('#chkm-payment').inner_text()
     paid = sql("SELECT p.paid_via, p.paid_amount FROM wp_chkm_pay_registrations p JOIN wp_chkm_registrations r ON r.id = p.registration_id WHERE r.contact_name = '%s Payer'" % name)
     assert paid and paid[0]['paid_via'] == provider and int(paid[0]['paid_amount']) == 1250, paid
+    return admin, guest, page
+
+
+@pytest.mark.parametrize('provider', list(PROVIDERS))
+def test_pay_online_with_each_provider(visitor, fx, clean, provider):
+    name = 'Pat' + provider.capitalize()
+    admin, guest, page = pay_online(visitor, fx, provider, name)
 
     page = admin.go('/wp-admin/admin.php?page=chkm-events&action=edit&event=%d' % fx['dinner'])
     row = page.locator('table.chkm-registrations tr', has_text=name + ' Payer')
@@ -154,3 +165,92 @@ def test_link_payment_page(visitor, fx, clean):
     box = page.locator('#chkm-payment')
     assert box.locator('a.chkm-pay').get_attribute('href') == 'https://kindrid.example/give/dinner'
     assert 'Choose the Dinner fund.' in box.inner_text()
+
+
+def refund_row(name):
+    row = sql("SELECT p.refund_state, p.refunded_amount FROM wp_chkm_pay_registrations p JOIN wp_chkm_registrations r ON r.id = p.registration_id WHERE r.contact_name = '%s Payer'" % name)[0]
+    return (row['refund_state'], int(row['refunded_amount']))
+
+
+def logged(action):
+    return int(sql("SELECT COUNT(*) c FROM wp_chkm_audit_log WHERE action = '%s'" % action)[0]['c'])
+
+
+def set_fake_refund(cents):
+    sql("DELETE FROM wp_options WHERE option_name = 'chkm_fake_refund'")
+    sql("INSERT INTO wp_options (option_name, option_value, autoload) VALUES ('chkm_fake_refund', '%d', 'no')" % cents)
+
+
+def get(fx, path, data=None, headers=None):
+    req = urllib.request.Request(fx['url'] + path, data=data, headers=headers or {})
+    with urllib.request.urlopen(req) as r:
+        return r.read().decode()
+
+
+@pytest.mark.parametrize('provider', ['stripe', 'paypal', 'square', 'mollie', 'razorpay'])
+def test_daily_check_finds_a_full_refund(visitor, fx, clean, provider):
+    name = 'Ref' + provider.capitalize()
+    admin, guest, page = pay_online(visitor, fx, provider, name)
+    assert get(fx, '/?chkm_fake_refund_check=1').strip() == '{"changed":0}'
+
+    set_fake_refund(1250)
+    sql("UPDATE wp_chkm_pay_registrations SET refund_checked_at = NULL")
+    assert '"changed":1' in get(fx, '/?chkm_fake_refund_check=1')
+    assert refund_row(name) == ('refunded', 1250)
+
+    page.reload()
+    page.wait_for_load_state('networkidle')
+    box = page.locator('#chkm-payment').inner_text()
+    assert 'This payment was refunded' in box and '$12.50' in box, box
+    assert page.locator('#chkm-payment button.chkm-pay').count() == 0, 'no Pay button after a refund'
+    assert refund_row(name) == ('refunded', 1250), 'the old checkout must not mark it paid again'
+
+    page = admin.go('/wp-admin/admin.php?page=chkm-events&action=edit&event=%d' % fx['dinner'])
+    row = page.locator('table.chkm-registrations tr', has_text=name + ' Payer')
+    assert not row.locator('.chkm-paid-form input[type=checkbox]').is_checked()
+    assert 'This payment was refunded' in row.inner_text()
+    assert logged('registration_refunded') >= 1
+
+
+def stripe_event(fx, event_type, obj):
+    payload = json.dumps({'type': event_type, 'data': {'object': obj}}).encode()
+    now = str(int(time.time()))
+    sig = hmac.new(b'whsec_fake', (now + '.').encode() + payload, hashlib.sha256).hexdigest()
+    get(fx, '/?rest_route=/checkmate-payments/v1/stripe', payload, {'Content-Type': 'application/json', 'Stripe-Signature': 't=%s,v1=%s' % (now, sig)})
+
+
+def test_stripe_webhook_part_refund_and_dispute(visitor, fx, clean):
+    name = 'Hook'
+    settings = dict(PROVIDERS['stripe'], stripe_webhook='whsec_fake')
+    admin, guest, page = pay_online(visitor, fx, 'stripe', name, settings)
+
+    stripe_event(fx, 'charge.refunded', {'id': 'ch_test_1', 'payment_intent': 'pi_test_1', 'amount_refunded': 500})
+    assert refund_row(name) == ('partial', 500)
+    page.reload()
+    box = page.locator('#chkm-payment').inner_text()
+    assert 'Payment received' in box and 'Refunded: $5.00' in box, box
+
+    stripe_event(fx, 'charge.dispute.created', {'id': 'dp_1', 'payment_intent': 'pi_test_1', 'status': 'needs_response'})
+    assert refund_row(name) == ('disputed', 500)
+    page.reload()
+    assert 'This payment is disputed' in page.locator('#chkm-payment').inner_text()
+
+    stripe_event(fx, 'charge.dispute.closed', {'id': 'dp_1', 'payment_intent': 'pi_test_1', 'status': 'won'})
+    assert refund_row(name) == ('partial', 500)
+    assert logged('registration_disputed') >= 1 and logged('registration_dispute_won') >= 1
+
+
+def test_staff_tick_after_a_refund_marks_paid_again(visitor, fx, clean):
+    name = 'Tick'
+    admin, guest, page = pay_online(visitor, fx, 'stripe', name)
+    set_fake_refund(1250)
+    get(fx, '/?chkm_fake_refund_check=1')
+    assert refund_row(name) == ('refunded', 1250)
+
+    page = admin.go('/wp-admin/admin.php?page=chkm-events&action=edit&event=%d' % fx['dinner'])
+    row = page.locator('table.chkm-registrations tr', has_text=name + ' Payer')
+    with page.expect_navigation():
+        row.locator('.chkm-paid-form input[type=checkbox]').check()
+    page.wait_for_load_state('networkidle')
+    assert 'Marked paid.' in page.content()
+    assert refund_row(name) == ('', 0)

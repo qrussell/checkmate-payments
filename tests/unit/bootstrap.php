@@ -44,3 +44,4 @@ require $root . '/includes/gateways.php';
 foreach ( glob( $root . '/includes/gateways/*.php' ) as $file ) {
 	require $file;
 }
+require $root . '/includes/refunds.php';

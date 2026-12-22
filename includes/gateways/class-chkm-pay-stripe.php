@@ -9,7 +9,8 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Stripe: card, Apple Pay and Google Pay on Stripe's hosted Checkout page.
- * Marked paid on return and by the checkout.session.completed webhook.
+ * Marked paid on return and by the checkout.session.completed webhook;
+ * refunds and disputes come by its charge.* events and the daily check.
  */
 class Chkm_Pay_Stripe extends Chkm_Pay_Gateway {
 
@@ -47,7 +48,7 @@ class Chkm_Pay_Stripe extends Chkm_Pay_Gateway {
 				'type'  => 'secret',
 				'help'  => sprintf(
 					/* translators: %s: webhook address */
-					__( 'So a payment is marked even when someone closes the page before coming back: in Stripe, Developers → Webhooks → Add endpoint, address %s, event checkout.session.completed. Then paste its signing secret here.', 'checkmate-payments' ),
+					__( 'So a payment is marked even when someone closes the page before coming back: in Stripe, Developers → Webhooks → Add endpoint, address %s, events checkout.session.completed, charge.refunded, charge.dispute.created and charge.dispute.closed (so refunds and chargebacks show too). Then paste its signing secret here.', 'checkmate-payments' ),
 					rest_url( 'checkmate-payments/v1/stripe' )
 				),
 			),
@@ -129,6 +130,55 @@ class Chkm_Pay_Stripe extends Chkm_Pay_Gateway {
 		return array(
 			'ref'   => is_string( $session['payment_intent'] ?? null ) ? $session['payment_intent'] : (string) ( $session['id'] ?? '' ),
 			'cents' => (int) ( $session['amount_total'] ?? 0 ),
+		);
+	}
+
+	/** @inheritDoc */
+	public function refunds( $ref ) {
+		if ( 0 !== strpos( (string) $ref, 'pi_' ) ) {
+			return null;
+		}
+		$answer = chkm_pay_request( 'GET', 'https://api.stripe.com/v1/payment_intents/' . rawurlencode( $ref ) . '?expand%5B%5D=latest_charge.dispute', $this->headers() );
+		if ( is_wp_error( $answer ) ) {
+			return $answer;
+		}
+		if ( 200 !== $answer['code'] ) {
+			return new WP_Error( 'chkm_pay_stripe', chkm_pay_error_text( $answer ) );
+		}
+		$charge = $answer['data']['latest_charge'] ?? null;
+		return is_array( $charge ) ? self::refunds_from_charge( $charge ) : null;
+	}
+
+	/**
+	 * Refunds and disputes in a Stripe charge (dispute expanded or not).
+	 *
+	 * @param array $charge Stripe charge.
+	 * @return array{refunded: int, disputed: bool, lost: bool}
+	 */
+	public static function refunds_from_charge( array $charge ) {
+		$dispute = is_array( $charge['dispute'] ?? null ) ? $charge['dispute'] : null;
+		$found   = array(
+			'refunded' => (int) ( $charge['amount_refunded'] ?? 0 ),
+			'disputed' => ! empty( $charge['disputed'] ),
+			'lost'     => false,
+		);
+		if ( $dispute ) {
+			$found = array_merge( $found, self::state_of_dispute( $dispute ) );
+		}
+		return $found;
+	}
+
+	/**
+	 * Whether a Stripe dispute is still open, or was lost.
+	 *
+	 * @param array $dispute Stripe dispute.
+	 * @return array{disputed: bool, lost: bool}
+	 */
+	public static function state_of_dispute( array $dispute ) {
+		$status = (string) ( $dispute['status'] ?? '' );
+		return array(
+			'disputed' => ! in_array( $status, array( 'won', 'lost', 'warning_closed' ), true ),
+			'lost'     => 'lost' === $status,
 		);
 	}
 

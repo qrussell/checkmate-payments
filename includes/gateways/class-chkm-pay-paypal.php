@@ -176,6 +176,43 @@ class Chkm_Pay_PayPal extends Chkm_Pay_Gateway {
 		return self::paid_from_order( $reg, $answer['data'] );
 	}
 
+	/** @inheritDoc */
+	public function refunds( $ref ) {
+		if ( '' === (string) $ref ) {
+			return null;
+		}
+		$token = $this->token();
+		if ( is_wp_error( $token ) ) {
+			return $token;
+		}
+		$answer = chkm_pay_request( 'GET', $this->base() . '/v2/payments/captures/' . rawurlencode( $ref ), $this->headers( $token ) );
+		if ( is_wp_error( $answer ) ) {
+			return $answer;
+		}
+		if ( 200 !== $answer['code'] ) {
+			return new WP_Error( 'chkm_pay_paypal', chkm_pay_error_text( $answer ) );
+		}
+		return self::refunds_from_capture( $answer['data'] );
+	}
+
+	/**
+	 * Refunds in a PayPal capture. PayPal says a capture was refunded in part
+	 * without the amount, so a part refund comes back as partial.
+	 *
+	 * @param array $capture PayPal capture.
+	 * @return array{refunded?: int, partial?: bool}
+	 */
+	public static function refunds_from_capture( array $capture ) {
+		$status = (string) ( $capture['status'] ?? '' );
+		if ( 'REFUNDED' === $status ) {
+			return array( 'refunded' => chkm_pay_cents( $capture['amount']['value'] ?? 0 ) );
+		}
+		if ( 'PARTIALLY_REFUNDED' === $status ) {
+			return array( 'partial' => true );
+		}
+		return array( 'refunded' => 0 );
+	}
+
 	/**
 	 * The completed capture in a PayPal order for a registration.
 	 *

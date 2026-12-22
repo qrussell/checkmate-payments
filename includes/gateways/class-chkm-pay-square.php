@@ -131,6 +131,34 @@ class Chkm_Pay_Square extends Chkm_Pay_Gateway {
 		return self::paid_from_order( $reg, (array) ( $answer['data']['order'] ?? array() ) );
 	}
 
+	/** @inheritDoc */
+	public function refunds( $ref ) {
+		if ( '' === (string) $ref ) {
+			return null;
+		}
+		$answer = chkm_pay_request( 'GET', $this->base() . '/v2/payments/' . rawurlencode( $ref ), $this->headers() );
+		if ( is_wp_error( $answer ) ) {
+			return $answer;
+		}
+		if ( 404 === $answer['code'] ) {
+			return null; // An order id from an older payment: nothing to look up.
+		}
+		if ( 200 !== $answer['code'] ) {
+			return new WP_Error( 'chkm_pay_square', chkm_pay_error_text( $answer ) );
+		}
+		return self::refunds_from_payment( (array) ( $answer['data']['payment'] ?? array() ) );
+	}
+
+	/**
+	 * Refunds in a Square payment.
+	 *
+	 * @param array $payment Square payment.
+	 * @return array{refunded: int}
+	 */
+	public static function refunds_from_payment( array $payment ) {
+		return array( 'refunded' => (int) ( $payment['refunded_money']['amount'] ?? 0 ) );
+	}
+
 	/**
 	 * What a Square order says was paid: the sum of its tenders, once nothing
 	 * is left to pay.

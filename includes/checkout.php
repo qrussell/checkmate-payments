@@ -53,7 +53,10 @@ function chkm_pay_state( $set = null ) {
  * @return bool Whether it is paid now.
  */
 function chkm_pay_check_session( $event, $reg, array $query = array() ) {
-	$row     = chkm_pay_row( $reg );
+	$row = chkm_pay_row( $reg );
+	if ( chkm_pay_was_undone( $row ) ) {
+		return false; // Refunded or charged back: the old checkout still reads paid.
+	}
 	$gateway = $row && '' !== (string) $row->session ? chkm_pay_gateway( (string) $row->session_via ) : null;
 	if ( ! $gateway || ! $gateway->connected() ) {
 		return false;
@@ -89,11 +92,11 @@ function chkm_pay_registration_opened( $reg, $event ) {
 		chkm_pay_state( $state );
 		return $reg;
 	}
-	if ( 'confirmed' !== (string) $reg->status || chkm_pay_is_paid( $reg ) ) {
-		chkm_pay_state( 'back' === $state ? 'paid' : '' );
+	$row = chkm_pay_row( $reg );
+	if ( 'confirmed' !== (string) $reg->status || chkm_pay_is_paid( $reg ) || chkm_pay_was_undone( $row ) ) {
+		chkm_pay_state( 'back' === $state && chkm_pay_is_paid( $reg ) ? 'paid' : '' );
 		return $reg;
 	}
-	$row = chkm_pay_row( $reg );
 	if ( ! $row || '' === (string) $row->session ) {
 		return $reg;
 	}
@@ -130,10 +133,21 @@ function chkm_pay_render_box( $event, $reg ) {
 	chkm_pay_print_style();
 	?>
 	<div class="chkm-payment" id="chkm-payment">
-		<?php if ( $row && ! empty( $row->paid_at ) ) : ?>
+		<?php if ( chkm_pay_was_undone( $row ) ) : ?>
+			<p class="chkm-alert" role="status"><?php echo esc_html( chkm_pay_undone_text( $row ) ); ?></p>
+			<p class="chkm-note"><?php esc_html_e( 'If this is a mistake, please ask the organizers.', 'checkmate-payments' ); ?></p>
+		<?php elseif ( $row && ! empty( $row->paid_at ) ) : ?>
 			<p class="chkm-paid" role="status"><?php esc_html_e( 'Payment received. Thank you!', 'checkmate-payments' ); ?></p>
 			<?php if ( (int) $row->paid_amount > 0 ) : ?>
 				<p class="chkm-note"><?php echo esc_html( chkm_pay_money( (int) $row->paid_amount ) ); ?></p>
+			<?php endif; ?>
+			<?php if ( 'partial' === $row->refund_state && (int) $row->refunded_amount > 0 ) : ?>
+				<p class="chkm-note">
+					<?php
+					/* translators: %s: amount refunded */
+					echo esc_html( sprintf( __( 'Refunded: %s', 'checkmate-payments' ), chkm_pay_money( (int) $row->refunded_amount ) ) );
+					?>
+				</p>
 			<?php endif; ?>
 		<?php else : ?>
 			<?php if ( 'cancel' === $state ) : ?>
@@ -243,7 +257,7 @@ function chkm_pay_handle_checkout() {
 	list( $reg, $event ) = chkm_pay_registration_from_post();
 	$back                = chkm_registration_manage_url( $event, $reg );
 	$gateway             = chkm_pay_event_gateway( $event );
-	if ( ! $gateway || 'confirmed' !== $reg->status || chkm_pay_is_paid( $reg ) || chkm_rate_attempt( 'checkout', 20, HOUR_IN_SECONDS ) ) {
+	if ( ! $gateway || 'confirmed' !== $reg->status || chkm_pay_is_paid( $reg ) || chkm_pay_was_undone( chkm_pay_row( $reg ) ) || chkm_rate_attempt( 'checkout', 20, HOUR_IN_SECONDS ) ) {
 		wp_safe_redirect( $back );
 		exit;
 	}
@@ -328,7 +342,7 @@ function chkm_pay_handle_braintree() {
 	$row                 = chkm_pay_row( $reg );
 	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Braintree's one-time payment token, from its Drop-in; the registration token is the proof.
 	$nonce = isset( $_POST['nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['nonce'] ) ) : '';
-	if ( ! $gateway instanceof Chkm_Pay_Braintree || ! $row || 'braintree' !== $row->session_via || '' === $nonce || 'confirmed' !== $reg->status || chkm_pay_is_paid( $reg ) || chkm_rate_attempt( 'checkout', 20, HOUR_IN_SECONDS ) ) {
+	if ( ! $gateway instanceof Chkm_Pay_Braintree || ! $row || 'braintree' !== $row->session_via || '' === $nonce || 'confirmed' !== $reg->status || chkm_pay_is_paid( $reg ) || chkm_pay_was_undone( $row ) || chkm_rate_attempt( 'checkout', 20, HOUR_IN_SECONDS ) ) {
 		wp_safe_redirect( $back );
 		exit;
 	}
@@ -396,12 +410,22 @@ function chkm_pay_stripe_webhook( $request ) {
 				chkm_pay_set_paid( $reg, true, 0, 'stripe', $paid['ref'], $paid['cents'] );
 			}
 		}
+	} elseif ( is_array( $data ) ) {
+		/**
+		 * Another Stripe webhook event, its signature checked (refunds and
+		 * disputes are handled in includes/refunds.php).
+		 *
+		 * @param bool  $handled Whether the event was handled.
+		 * @param array $data    The event.
+		 */
+		apply_filters( 'chkm_pay_stripe_event', false, $data );
 	}
 	return new WP_REST_Response( array( 'ok' => true ), 200 );
 }
 
 /**
- * Mollie: a payment changed; look it up and mark its registration paid.
+ * Mollie: a payment changed; look it up and mark its registration paid, or,
+ * for a payment already marked paid, look up its refunds and chargebacks.
  *
  * @param WP_REST_Request $request Request (form field id).
  * @return WP_REST_Response
@@ -414,9 +438,12 @@ function chkm_pay_mollie_webhook( $request ) {
 	}
 	// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery -- the add-on's own table.
 	$reg_id = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT registration_id FROM ' . chkm_pay_table( 'registrations' ) . " WHERE session = %s AND session_via = 'mollie'", $id ) );
-	$reg    = $reg_id ? chkm_get_registration( $reg_id ) : null;
+	$reg    = $reg_id ? chkm_get_registration( $reg_id ) : chkm_pay_registration_by_ref( 'mollie', $id );
 	$event  = $reg ? chkm_get_event( $reg->event_id ) : null;
-	if ( $reg && $event && ! chkm_pay_is_paid( $reg ) ) {
+	$row    = $reg ? chkm_pay_row( $reg ) : null;
+	if ( $row && ! empty( $row->paid_at ) && 'mollie' === $row->paid_via && $id === (string) $row->paid_ref ) {
+		chkm_pay_recheck_refunds( $reg );
+	} elseif ( $reg && $event && ! chkm_pay_is_paid( $reg ) ) {
 		chkm_pay_check_session( $event, $reg );
 	}
 	return new WP_REST_Response( array( 'ok' => true ), 200 );

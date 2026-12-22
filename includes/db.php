@@ -5,14 +5,14 @@
  * - chkm_pay_activities: how one activity takes payment (method, price per
  *   person, payment page link and note).
  * - chkm_pay_registrations: one registration's payment: paid or not, how,
- *   and the checkout being paid with.
+ *   the checkout being paid with, and refunds or chargebacks since (DB 2).
  *
  * @package CheckMatePayments
  */
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'CHKM_PAY_DB_VERSION', '1' );
+define( 'CHKM_PAY_DB_VERSION', '2' );
 
 /**
  * Full name of one of the add-on's tables.
@@ -59,11 +59,16 @@ function chkm_pay_maybe_upgrade() {
   paid_amount int(10) unsigned NOT NULL DEFAULT 0,
   session varchar(191) NOT NULL DEFAULT '',
   session_via varchar(20) NOT NULL DEFAULT '',
+  refund_state varchar(20) NOT NULL DEFAULT '',
+  refunded_amount int(10) unsigned NOT NULL DEFAULT 0,
+  refund_at datetime NULL,
+  refund_checked_at datetime NULL,
   updated_at datetime NOT NULL,
   PRIMARY KEY  (id),
   UNIQUE KEY registration_id (registration_id),
   KEY event_id (event_id),
-  KEY session (session)
+  KEY session (session),
+  KEY paid_ref (paid_ref)
 ) {$collate};",
 		)
 	);

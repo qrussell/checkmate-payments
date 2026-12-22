@@ -53,6 +53,7 @@ function chkm_pay_start() {
 	require_once CHKM_PAY_DIR . 'includes/gateways.php';
 	require_once CHKM_PAY_DIR . 'includes/payments.php';
 	require_once CHKM_PAY_DIR . 'includes/checkout.php';
+	require_once CHKM_PAY_DIR . 'includes/refunds.php';
 	require_once CHKM_PAY_DIR . 'includes/settings.php';
 	chkm_pay_maybe_upgrade();
 }
@@ -63,6 +64,12 @@ function chkm_pay_activate() {
 	if ( did_action( 'chkm_loaded' ) ) {
 		chkm_pay_start();
 	}
+}
+
+register_deactivation_hook( __FILE__, 'chkm_pay_deactivate' );
+/** Stop the daily refund check while the add-on is off. */
+function chkm_pay_deactivate() {
+	wp_clear_scheduled_hook( 'chkm_pay_refund_check' );
 }
 
 add_action( 'init', 'chkm_pay_load_textdomain', 0 );
