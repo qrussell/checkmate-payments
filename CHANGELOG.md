@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-beta.2 (2026-12-22)
+
+Payments now notices refunds and chargebacks by itself, and the Plugins screen gets its Check for updates link.
 
 ### New
 
@@ -13,6 +15,11 @@
 ### Under the hood
 
 - Releases can't go out without the Plugins row's **Check for updates** link: the zip build, a unit test and the browser tests all check for it.
+
+### Upgrading
+
+- The add-on's table gets four refund columns on its own after the update (database version 2); nothing to do. Stripe users: add the events `charge.refunded`, `charge.dispute.created` and `charge.dispute.closed` to your Stripe webhook endpoint.
+- No provider has been tried against its real service yet, for payments or refunds: the tests use simulated answers that follow each provider's API documentation. Before taking real payments, make one test payment and one test refund in that provider's sandbox or test mode.
 
 ## 0.1.0-beta.1 (2026-12-19)
 

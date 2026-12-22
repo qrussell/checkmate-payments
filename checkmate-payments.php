@@ -3,7 +3,7 @@
  * Plugin Name: CheckMate Payments
  * Plugin URI:  https://checkmate.cielocloud.org/
  * Description: Take payment when people register for a CheckMate activity: Stripe, PayPal, Square, Authorize.net, Braintree, Mollie or Razorpay, or a Pay button for Tithe.ly, Pushpay or any giving page, with a staff Paid tick. An add-on for CheckMate.
- * Version:     0.1.0-beta.1
+ * Version:     0.1.0-beta.2
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Requires Plugins: checkmate-checkin
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'CHKM_PAY_VERSION', '0.1.0-beta.1' );
+define( 'CHKM_PAY_VERSION', '0.1.0-beta.2' );
 define( 'CHKM_PAY_FILE', __FILE__ );
 define( 'CHKM_PAY_DIR', plugin_dir_path( __FILE__ ) );
 define( 'CHKM_PAY_URL', plugin_dir_url( __FILE__ ) );
