@@ -9,6 +9,8 @@ GitLab (`gitlab.cielocloud.dev/lab/checkmate-payments`) is the main repository. 
 
 Both run `bin/build-zip.sh`, so the zips have the same contents, and both publish `bin/release-notes.sh`, so the notes match.
 
+Every release must keep the **Check for updates** link on the add-on's Plugins row (`chkm_pay_check_for_updates_link()` in `includes/license.php`). Three checks stop a release without it: `bin/build-zip.sh` refuses to build the zip (it checks the staged `includes/license.php`, and where PHP is installed it also loads it with `tests/release/check-for-updates-link.php` and checks that the link appears), `tests/unit/ReleaseLinksTest.php` (part of `composer test`, which the GitHub workflow runs on the tag), and `tests/e2e/test_license.py::test_check_for_updates_link` (the GitLab release waits for e2e).
+
 On merge requests and `main`, GitLab also runs the checks: PHP syntax on 7.4 and 8.3, the PHPUnit tests, the blocking PHPCS rules in `phpcs.xml.dist`, and a full WordPress Coding Standards report that is allowed to fail. The GitHub workflow runs the same checks on the tag before it releases.
 
 The plugin's updater (plugin-update-checker, in `checkmate-payments.php`) reads the latest GitHub release and installs its `checkmate-payments.zip` asset.
