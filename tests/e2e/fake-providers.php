@@ -36,8 +36,23 @@ add_filter(
 			);
 		};
 		$tail = basename( $path );
+		// Cents refunded, as the browser tests set it (option chkm_fake_refund).
+		$refunded = (int) get_option( 'chkm_fake_refund', 0 );
 
 		if ( 'api.stripe.com' === $host ) {
+			if ( 0 === strpos( $path, '/v1/payment_intents/' ) ) {
+				return $answer(
+					array(
+						'id'            => $tail,
+						'latest_charge' => array(
+							'id'              => 'ch_test_1',
+							'amount_refunded' => $refunded,
+							'disputed'        => false,
+							'dispute'         => null,
+						),
+					)
+				);
+			}
 			if ( 'POST' === $args['method'] ) {
 				$id = 'cs_test_' . $body['client_reference_id'];
 				$keep( $id, $body );
@@ -84,6 +99,15 @@ add_filter(
 					201
 				);
 			}
+			if ( 0 === strpos( $path, '/v2/payments/captures/' ) ) {
+				return $answer(
+					array(
+						'id'     => $tail,
+						'status' => $refunded > 0 ? 'REFUNDED' : 'COMPLETED',
+						'amount' => array( 'value' => '12.50' ),
+					)
+				);
+			}
 			$id   = 'capture' === $tail ? basename( dirname( $path ) ) : $tail;
 			$o    = $seen( $id );
 			$unit = $o['purchase_units'][0];
@@ -127,6 +151,17 @@ add_filter(
 							'id'       => 'pl_1',
 							'url'      => $json['checkout_options']['redirect_url'],
 							'order_id' => $id,
+						),
+					)
+				);
+			}
+			if ( 0 === strpos( $path, '/v2/payments/' ) ) {
+				return $answer(
+					array(
+						'payment' => array(
+							'id'             => $tail,
+							'status'         => 'COMPLETED',
+							'refunded_money' => array( 'amount' => $refunded ),
 						),
 					)
 				);
@@ -219,10 +254,14 @@ add_filter(
 			$p = $seen( $tail );
 			return $answer(
 				array(
-					'id'       => $tail,
-					'status'   => 'paid',
-					'amount'   => $p['amount'],
-					'metadata' => $p['metadata'],
+					'id'             => $tail,
+					'status'         => 'paid',
+					'amount'         => $p['amount'],
+					'metadata'       => $p['metadata'],
+					'amountRefunded' => array(
+						'value'    => number_format( $refunded / 100, 2, '.', '' ),
+						'currency' => $p['amount']['currency'],
+					),
 				)
 			);
 		}
@@ -234,6 +273,15 @@ add_filter(
 					array(
 						'id'        => $id,
 						'short_url' => add_query_arg( 'razorpay_payment_link_id', $id, $json['callback_url'] ),
+					)
+				);
+			}
+			if ( 0 === strpos( $path, '/v1/payments/' ) ) {
+				return $answer(
+					array(
+						'id'              => $tail,
+						'status'          => $refunded > 0 ? 'refunded' : 'captured',
+						'amount_refunded' => $refunded,
 					)
 				);
 			}
@@ -257,4 +305,15 @@ add_filter(
 	},
 	10,
 	3
+);
+
+// Browser tests run the daily refund check at once: /?chkm_fake_refund_check=1.
+add_action(
+	'init',
+	function () {
+		if ( isset( $_GET['chkm_fake_refund_check'] ) && function_exists( 'chkm_pay_run_refund_check' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- test site only.
+			wp_send_json( array( 'changed' => chkm_pay_run_refund_check() ) );
+		}
+	},
+	99
 );

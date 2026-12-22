@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CheckMate Payments 0.1.0-beta.1\n"
 "Report-Msgid-Bugs-To: https://github.com/qrussell/checkmate-payments/issues\n"
-"POT-Creation-Date: 2026-12-21T13:38:09+00:00\n"
+"POT-Creation-Date: 2026-12-22T17:51:48+00:00\n"
 "PO-Revision-Date: 2026-12-18 05:22+0000\n"
 "Last-Translator: Cielo Cloud Plugins\n"
 "Language-Team: Spanish\n"
@@ -41,81 +41,91 @@ msgstr "Cielo Cloud Plugins"
 msgid "https://cielocloud.org/"
 msgstr "https://cielocloud.org/"
 
-#: checkmate-payments.php:80
+#: checkmate-payments.php:87
 msgid "CheckMate Payments needs the CheckMate plugin. Install and activate CheckMate to use it."
 msgstr "CheckMate Payments necesita el plugin CheckMate. Instala y activa CheckMate para usarlo."
 
-#: includes/checkout.php:134
+#: includes/checkout.php:138
+msgid "If this is a mistake, please ask the organizers."
+msgstr "Si es un error, pregunta a los organizadores."
+
+#: includes/checkout.php:140
 msgid "Payment received. Thank you!"
 msgstr "Pago recibido. ¡Gracias!"
 
-#: includes/checkout.php:140
+#. translators: %s: amount refunded
+#: includes/checkout.php:148
+#, php-format
+msgid "Refunded: %s"
+msgstr "Reembolsado: %s"
+
+#: includes/checkout.php:154
 msgid "Payment was not finished. You can try again."
 msgstr "El pago no se completó. Puedes intentarlo de nuevo."
 
-#: includes/checkout.php:142
+#: includes/checkout.php:156
 msgid "The payment page could not be opened. Please try again in a few minutes, or ask the organizers."
 msgstr "No se pudo abrir la página de pago. Inténtalo de nuevo en unos minutos o pregunta a los organizadores."
 
-#: includes/checkout.php:144
+#: includes/checkout.php:158
 msgid "We have not had word of your payment yet. If you paid, it shows here within a few minutes; reload this page."
 msgstr "Todavía no tenemos noticia de tu pago. Si pagaste, aparecerá aquí en unos minutos; vuelve a cargar esta página."
 
-#: includes/checkout.php:146 includes/payments.php:335
+#: includes/checkout.php:160 includes/payments.php:361
 msgid "Payment"
 msgstr "Pago"
 
 #. translators: 1: total, 2: number of people, 3: price per person
-#: includes/checkout.php:152
+#: includes/checkout.php:166
 #, php-format
 msgid "%1$s (%2$d × %3$s)"
 msgstr "%1$s (%2$d × %3$s)"
 
-#: includes/checkout.php:172 includes/gateways/class-chkm-pay-mollie.php:33
+#: includes/checkout.php:186 includes/gateways/class-chkm-pay-mollie.php:33
 #: includes/gateways/class-chkm-pay-razorpay.php:33
 msgid "Pay now"
 msgstr "Pagar ahora"
 
 #. translators: %s: confirmation code
-#: includes/checkout.php:180
+#: includes/checkout.php:194
 #, php-format
 msgid "Opens the payment page in a new tab. If it asks for a note, add your confirmation code %s. Staff mark your registration paid once the payment comes in."
 msgstr "Abre la página de pago en una pestaña nueva. Si pide una nota, agrega tu código de confirmación %s. El personal marca tu inscripción como pagada cuando llega el pago."
 
-#: includes/checkout.php:234
+#: includes/checkout.php:248
 msgid "This registration link is no longer valid."
 msgstr "Este enlace de inscripción ya no es válido."
 
 #. translators: %s: payment provider
-#: includes/checkout.php:280
+#: includes/checkout.php:294
 #, php-format
 msgid "Opening %s…"
 msgstr "Abriendo %s…"
 
-#: includes/checkout.php:284
+#: includes/checkout.php:298
 #: includes/gateways/class-chkm-pay-authorizenet.php:115
 msgid "Continue"
 msgstr "Continuar"
 
 #. translators: 1: amount, 2: confirmation code
-#: includes/checkout.php:305
+#: includes/checkout.php:319
 #, php-format
 msgid "Pay %1$s for registration %2$s."
 msgstr "Paga %1$s por la inscripción %2$s."
 
 #. translators: %s: amount
-#: includes/checkout.php:311
+#: includes/checkout.php:325
 #, php-format
 msgid "Pay %s"
 msgstr "Pagar %s"
 
 #. translators: %s: amount
-#: includes/checkout.php:312 includes/class-chkm-pay-license-client.php:864
+#: includes/checkout.php:326 includes/class-chkm-pay-license-client.php:864
 #: includes/gateways/class-chkm-pay-authorizenet.php:117
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: includes/checkout.php:316
+#: includes/checkout.php:330
 msgid "The payment form could not load. Please try again."
 msgstr "No se pudo cargar el formulario de pago. Inténtalo de nuevo."
 
@@ -338,7 +348,7 @@ msgstr "Authorize.net: tarjeta o eCheck, se marca como pagado automáticamente"
 #: includes/gateways/class-chkm-pay-authorizenet.php:34
 #: includes/gateways/class-chkm-pay-braintree.php:37
 #: includes/gateways/class-chkm-pay-square.php:36
-#: includes/gateways/class-chkm-pay-stripe.php:33
+#: includes/gateways/class-chkm-pay-stripe.php:34
 msgid "Pay by card"
 msgstr "Pagar con tarjeta"
 
@@ -465,27 +475,27 @@ msgstr "ID de ubicación"
 msgid "In the Square Developer Console: Locations. Payments go to this location."
 msgstr "En Square Developer Console: Locations. Los pagos van a esta ubicación."
 
-#: includes/gateways/class-chkm-pay-stripe.php:28
+#: includes/gateways/class-chkm-pay-stripe.php:29
 msgid "Stripe: card, Apple Pay and Google Pay, marked paid automatically"
 msgstr "Stripe: tarjeta, Apple Pay y Google Pay, se marca pagado automáticamente"
 
-#: includes/gateways/class-chkm-pay-stripe.php:40
+#: includes/gateways/class-chkm-pay-stripe.php:41
 msgid "Secret key"
 msgstr "Clave secreta"
 
-#: includes/gateways/class-chkm-pay-stripe.php:42
+#: includes/gateways/class-chkm-pay-stripe.php:43
 msgid "In Stripe: Developers → API keys. A restricted key needs write access to Checkout Sessions. Use a test key (sk_test_…) to try it first."
 msgstr "En Stripe: Developers → API keys. Una clave restringida necesita permiso de escritura en Checkout Sessions. Usa primero una clave de prueba (sk_test_…)."
 
-#: includes/gateways/class-chkm-pay-stripe.php:46
+#: includes/gateways/class-chkm-pay-stripe.php:47
 msgid "Webhook signing secret (recommended)"
 msgstr "Secreto de firma del webhook (recomendado)"
 
 #. translators: %s: webhook address
-#: includes/gateways/class-chkm-pay-stripe.php:50
+#: includes/gateways/class-chkm-pay-stripe.php:51
 #, php-format
-msgid "So a payment is marked even when someone closes the page before coming back: in Stripe, Developers → Webhooks → Add endpoint, address %s, event checkout.session.completed. Then paste its signing secret here."
-msgstr "Para que un pago se marque aunque alguien cierre la página antes de volver: en Stripe, Developers → Webhooks → Add endpoint, dirección %s, evento checkout.session.completed. Luego pega aquí su secreto de firma."
+msgid "So a payment is marked even when someone closes the page before coming back: in Stripe, Developers → Webhooks → Add endpoint, address %s, events checkout.session.completed, charge.refunded, charge.dispute.created and charge.dispute.closed (so refunds and chargebacks show too). Then paste its signing secret here."
+msgstr "Para que un pago se marque aunque alguien cierre la página antes de volver: en Stripe, Developers → Webhooks → Add endpoint, dirección %s, eventos checkout.session.completed, charge.refunded, charge.dispute.created y charge.dispute.closed (así también se ven los reembolsos y contracargos). Luego pega aquí su secreto de firma."
 
 #: includes/license.php:100
 msgid "A license brings new versions of CheckMate Payments to this site. The add-on keeps working without one. One license works on one site at a time: moving to a new domain, deactivate here first, then activate on the new site."
@@ -551,122 +561,194 @@ msgstr "Enlace a una página de pago (el personal marca Pagado)"
 msgid "%s giving page from Settings (staff tick Paid)"
 msgstr "Página de donaciones de %s en Ajustes (el personal marca Pagado)"
 
-#: includes/payments.php:343
+#: includes/payments.php:369
 msgid "Connect payment providers or set up giving buttons in Settings"
 msgstr "Conecta proveedores de pago o configura botones de donación en Ajustes"
 
-#: includes/payments.php:345
+#: includes/payments.php:371
 msgid "Price per person"
 msgstr "Precio por persona"
 
-#: includes/payments.php:351
+#: includes/payments.php:377
 msgid "Needed for online payment: each registration pays the price times its people. With a link or giving page it is shown and fills in {amount}. Leave empty for a free activity."
 msgstr "Necesario para el pago en línea: cada inscripción paga el precio por su número de personas. Con un enlace o una página de donaciones se muestra y completa {amount}. Déjalo vacío para una actividad gratuita."
 
-#: includes/payments.php:352
+#: includes/payments.php:378
 msgid "Optional: shown to people who register, and fills in {amount} in a payment link."
 msgstr "Opcional: se muestra a quienes se inscriben y completa {amount} en un enlace de pago."
 
-#: includes/payments.php:359
+#: includes/payments.php:385
 msgid "Payment page"
 msgstr "Página de pago"
 
-#: includes/payments.php:362
+#: includes/payments.php:388
 msgid "For the first choice above: a link to your payment or giving page (Kindrid, Square, PayPal or any other). {amount} and {code} in the link are replaced with the amount due and the confirmation code. People who register get a Pay now button, and staff tick Paid on each registration once the payment comes in."
 msgstr "Para la primera opción de arriba: un enlace a tu página de pago o de donaciones (Kindrid, Square, PayPal u otra). {amount} y {code} en el enlace se reemplazan por el importe a pagar y el código de confirmación. Quienes se inscriben ven un botón Pagar ahora, y el personal marca Pagado en cada inscripción cuando llega el pago."
 
-#: includes/payments.php:363
+#: includes/payments.php:389
 msgid "Payment note"
 msgstr "Nota de pago"
 
-#: includes/payments.php:364
+#: includes/payments.php:390
 msgid "e.g. $25 per child. Choose the Camp fund."
 msgstr "p. ej. $25 por niño. Elige el fondo Campamento."
 
-#: includes/payments.php:365
+#: includes/payments.php:391
 msgid "Optional. Shown above the Pay button: the amount, or which fund to choose."
 msgstr "Opcional. Se muestra encima del botón Pagar: el importe o qué fondo elegir."
 
-#: includes/payments.php:423
+#: includes/payments.php:449
 msgid "Marked paid."
 msgstr "Marcado como pagado."
 
-#: includes/payments.php:424
+#: includes/payments.php:450
 msgid "Marked not paid."
 msgstr "Marcado como no pagado."
 
-#: includes/payments.php:425
+#: includes/payments.php:451
 msgid "Nothing changed."
 msgstr "No ha cambiado nada."
 
 #. translators: %d: confirmed registrations not marked paid
-#: includes/payments.php:449
+#: includes/payments.php:475
 #, php-format
 msgid "Not paid yet: %d registration."
 msgid_plural "Not paid yet: %d registrations."
 msgstr[0] "Sin pagar todavía: %d inscripción."
 msgstr[1] "Sin pagar todavía: %d inscripciones."
 
-#: includes/payments.php:465 includes/payments.php:515
-#: includes/payments.php:589
+#: includes/payments.php:491 includes/payments.php:566
+#: includes/payments.php:643
 msgid "Paid"
 msgstr "Pagado"
 
 #. translators: 1: date, 2: Stripe, PayPal or another provider, 3: amount
-#: includes/payments.php:483
+#: includes/payments.php:509
 #, php-format
 msgid "%1$s, %2$s %3$s"
 msgstr "%1$s, %2$s %3$s"
 
-#: includes/payments.php:517
+#. translators: 1: when and how it was paid, 2: amount refunded
+#: includes/payments.php:512
+#, php-format
+msgid "%1$s (refunded %2$s)"
+msgstr "%1$s (reembolsado %2$s)"
+
+#: includes/payments.php:526
+msgid "This payment is disputed: the card holder asked their bank to take it back."
+msgstr "Este pago está en disputa: el titular de la tarjeta pidió a su banco que lo devolviera."
+
+#: includes/payments.php:528
+msgid "This payment was charged back by the card holder's bank."
+msgstr "El banco del titular de la tarjeta revirtió este pago (contracargo)."
+
+#. translators: %s: amount refunded
+#: includes/payments.php:532
+#, php-format
+msgid "This payment was refunded: %s."
+msgstr "Este pago fue reembolsado: %s."
+
+#: includes/payments.php:534
+msgid "This payment was refunded."
+msgstr "Este pago fue reembolsado."
+
+#: includes/payments.php:571
 msgid "Not paid"
 msgstr "No pagado"
 
-#: includes/payments.php:517
+#: includes/payments.php:571
 msgid "Mark paid"
 msgstr "Marcar pagado"
 
 #. translators: 1: amount, 2: link to the registration page
-#: includes/payments.php:571
+#: includes/payments.php:625
 #, php-format
 msgid "Pay %1$s online: %2$s"
 msgstr "Paga %1$s en línea: %2$s"
 
 #. translators: 1: payment page link, 2: confirmation code
-#: includes/payments.php:574
+#: includes/payments.php:628
 #, php-format
 msgid "Pay here: %1$s (if it asks for a note, add your code %2$s)"
 msgstr "Paga aquí: %1$s (si pide una nota, agrega tu código %2$s)"
 
-#: includes/payments.php:590
+#: includes/payments.php:644
 msgid "Amount paid"
 msgstr "Importe pagado"
 
+#: includes/payments.php:645
+msgid "Refunded"
+msgstr "Reembolsado"
+
+#: includes/payments.php:670
+msgid "Disputed"
+msgstr "En disputa"
+
+#: includes/payments.php:670
+msgid "Charged back"
+msgstr "Contracargo"
+
 #. translators: 1: confirmation code, 2: payment provider, 3: amount
-#: includes/payments.php:633
+#: includes/payments.php:695
 #, php-format
 msgid "Registration %1$s was paid online with %2$s: %3$s."
 msgstr "La inscripción %1$s se pagó en línea con %2$s: %3$s."
 
 #. translators: %s: confirmation code
-#: includes/payments.php:636
+#: includes/payments.php:698
 #, php-format
 msgid "Marked registration %s paid."
 msgstr "Marcó la inscripción %s como pagada."
 
 #. translators: %s: confirmation code
-#: includes/payments.php:639
+#: includes/payments.php:701
 #, php-format
 msgid "Marked registration %s not paid."
 msgstr "Marcó la inscripción %s como no pagada."
 
+#. translators: 1: confirmation code, 2: payment provider, 3: amount
+#: includes/payments.php:706
+#, php-format
+msgid "Registration %1$s was refunded in full at %2$s (%3$s); it is not paid any more."
+msgstr "La inscripción %1$s fue reembolsada por completo en %2$s (%3$s); ya no está pagada."
+
+#. translators: 1: confirmation code, 2: payment provider, 3: amount
+#: includes/payments.php:709
+#, php-format
+msgid "Registration %1$s was refunded in part at %2$s: %3$s."
+msgstr "La inscripción %1$s fue reembolsada en parte en %2$s: %3$s."
+
+#. translators: 1: confirmation code, 2: payment provider
+#: includes/payments.php:712
+#, php-format
+msgid "The payment for registration %1$s is disputed at %2$s; it is not paid until the dispute is won."
+msgstr "El pago de la inscripción %1$s está en disputa en %2$s; no está pagada hasta que se gane la disputa."
+
+#. translators: 1: confirmation code, 2: payment provider
+#: includes/payments.php:715
+#, php-format
+msgid "The payment for registration %1$s was charged back at %2$s; it is not paid any more."
+msgstr "El pago de la inscripción %1$s tuvo un contracargo en %2$s; ya no está pagada."
+
+#. translators: 1: confirmation code, 2: payment provider
+#: includes/payments.php:718
+#, php-format
+msgid "The dispute on registration %1$s was won at %2$s; it is paid again."
+msgstr "Se ganó la disputa de la inscripción %1$s en %2$s; vuelve a estar pagada."
+
+#. translators: 1: confirmation code, 2: payment provider
+#: includes/payments.php:721
+#, php-format
+msgid "%2$s no longer shows a refund for registration %1$s."
+msgstr "%2$s ya no muestra un reembolso para la inscripción %1$s."
+
 #. translators: 1: payment provider, 2: confirmation code, 3: the provider's error
-#: includes/payments.php:642
+#: includes/payments.php:724
 #, php-format
 msgid "%1$s checkout for registration %2$s could not start: %3$s"
 msgstr "No se pudo iniciar el pago con %1$s de la inscripción %2$s: %3$s"
 
-#: includes/payments.php:644
+#: includes/payments.php:726
 msgid "Changed the payment settings."
 msgstr "Cambió los ajustes de pago."
 

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### New
+
+- **Refunds and chargebacks show up by themselves.** When a payment is refunded in full, or the card holder disputes it with their bank, the registration goes back to not paid, its page says the payment was refunded or disputed instead of offering to pay again, and the workspace Log says so. A part refund stays paid and shows the amount refunded. A won dispute makes it paid again. Stripe tells the site at once through its webhook (add the events `charge.refunded`, `charge.dispute.created` and `charge.dispute.closed` to your Stripe endpoint) and Mollie through its own; PayPal, Square and Razorpay are checked once a day for payments from the last four months. Authorize.net, Braintree, giving buttons and payment links stay with the staff **Paid** tick. The registrations CSV has a Refunded column. You still refund in the provider's own dashboard.
+
 ### Fixed
 
 - **Check for updates on the Plugins screen.** The add-on's row has a **Check for updates** link that asks Cielo Cloud's license server right away instead of waiting up to 12 hours, then says whether a new version is available (and, without a license, why it can't be installed) or the add-on is up to date.

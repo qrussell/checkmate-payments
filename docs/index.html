@@ -531,7 +531,7 @@ html.cp-js .cp-reveal.cp-in{opacity:1;transform:none}
     <h2>Before you install</h2>
     <div class="cp-faq">
       <details class="cp-card"><summary>Do I need an online provider?</summary><p>No. A payment link or a Tithe.ly or Pushpay giving page works with no provider keys; staff tick Paid on each registration.</p></details>
-      <details class="cp-card"><summary>How do refunds work?</summary><p>In the provider's own dashboard. Staff can untick Paid if needed.</p></details>
+      <details class="cp-card"><summary>How do refunds work?</summary><p>You refund in the provider's own dashboard; CheckMate never sends money back. The add-on notices refunds and chargebacks by itself: Stripe (through its webhook) and Mollie at once, PayPal, Square and Razorpay within a day. A full refund or a chargeback marks the registration not paid and logs it; a part refund stays paid and shows the amount. With Authorize.net, Braintree, giving buttons and payment links, staff untick Paid.</p></details>
       <details class="cp-card"><summary>When is a registration marked paid?</summary><p>Only when the full amount due has been paid. If a provider is disconnected later, the activity falls back to a payment link.</p></details>
       <details class="cp-card"><summary>Does it cost anything?</summary><p>The add-on is GPL v2 or later. Your payment provider charges its own fees.</p></details>
       <details class="cp-card"><summary>Where is the rest of the help?</summary><p>Everything about activities, registration and workspaces is in the <a href="https://checkmate.cielocloud.org/guide/" target="_top">CheckMate help guide</a>.</p></details>

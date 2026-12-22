@@ -19,6 +19,7 @@ if ( file_exists( __DIR__ . '/includes/license.php' ) ) {
 	chkm_pay_license_client()->deactivate();
 }
 delete_option( 'chkm_pay_license' );
+wp_clear_scheduled_hook( 'chkm_pay_refund_check' );
 
 global $wpdb;
 foreach ( array( 'activities', 'registrations' ) as $chkm_pay_name ) {

@@ -122,6 +122,19 @@ abstract class Chkm_Pay_Gateway {
 	}
 
 	/**
+	 * Look up refunds and disputes of a payment made through this provider.
+	 * Providers that can't be asked return null, and staff untick Paid by hand.
+	 *
+	 * @param string $ref The payment's id at the provider (paid_ref).
+	 * @return array{refunded?: int, disputed?: bool, lost?: bool}|null|WP_Error
+	 *         refunded: cents given back in all; disputed: a chargeback is open;
+	 *         lost: a chargeback was lost. Null when it can't be looked up.
+	 */
+	public function refunds( $ref ) {
+		return null;
+	}
+
+	/**
 	 * Extra lines for the settings (e.g. a webhook address).
 	 *
 	 * @return string[]

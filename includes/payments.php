@@ -198,14 +198,37 @@ function chkm_pay_row( $reg ) {
 }
 
 /**
- * Whether a registration is paid.
+ * Refund states that undo a payment: refunded in full, a chargeback still
+ * open (the money is held), or a chargeback lost.
+ *
+ * @return string[]
+ */
+function chkm_pay_unpaid_states() {
+	return array( 'refunded', 'disputed', 'dispute_lost' );
+}
+
+/**
+ * Whether a registration is paid: marked paid, and not refunded in full or
+ * held by a chargeback since. A part refund leaves it paid.
  *
  * @param object|int $reg Registration row or id.
  * @return bool
  */
 function chkm_pay_is_paid( $reg ) {
 	$row = chkm_pay_row( $reg );
-	return $row && ! empty( $row->paid_at );
+	return $row && ! empty( $row->paid_at ) && ! in_array( (string) ( $row->refund_state ?? '' ), chkm_pay_unpaid_states(), true );
+}
+
+/**
+ * Whether a registration was paid and then refunded or charged back, so it
+ * shows that instead of a Pay button and is never marked paid again by a
+ * provider's answer (staff can still tick Paid).
+ *
+ * @param object|null $row Payment row.
+ * @return bool
+ */
+function chkm_pay_was_undone( $row ) {
+	return $row && ! empty( $row->paid_at ) && in_array( (string) ( $row->refund_state ?? '' ), chkm_pay_unpaid_states(), true );
 }
 
 /**
@@ -263,11 +286,14 @@ function chkm_pay_set_paid( $reg, $paid, $by, $via = 'staff', $ref = '', $amount
 	chkm_pay_write_row(
 		$reg,
 		array(
-			'paid_at'     => $paid ? current_time( 'mysql', true ) : null,
-			'paid_by'     => $paid ? (int) $by : 0,
-			'paid_via'    => $paid ? (string) $via : '',
-			'paid_ref'    => $paid ? mb_substr( (string) $ref, 0, 191 ) : '',
-			'paid_amount' => $paid && null !== $amount ? (int) $amount : 0,
+			'paid_at'         => $paid ? current_time( 'mysql', true ) : null,
+			'paid_by'         => $paid ? (int) $by : 0,
+			'paid_via'        => $paid ? (string) $via : '',
+			'paid_ref'        => $paid ? mb_substr( (string) $ref, 0, 191 ) : '',
+			'paid_amount'     => $paid && null !== $amount ? (int) $amount : 0,
+			'refund_state'    => '',
+			'refunded_amount' => 0,
+			'refund_at'       => null,
 		)
 	);
 	chkm_log(
@@ -306,7 +332,7 @@ function chkm_pay_via_name( $via ) {
  * @return string Link, or ''.
  */
 function chkm_pay_link_for( $event, $reg ) {
-	if ( ! chkm_pay_event_takes_payment( $event ) || 'confirmed' !== (string) $reg->status || chkm_pay_is_paid( $reg ) ) {
+	if ( ! chkm_pay_event_takes_payment( $event ) || 'confirmed' !== (string) $reg->status || chkm_pay_is_paid( $reg ) || chkm_pay_was_undone( chkm_pay_row( $reg ) ) ) {
 		return '';
 	}
 	if ( chkm_pay_event_gateway( $event ) ) {
@@ -480,7 +506,32 @@ function chkm_pay_paid_text( $row ) {
 		return (string) $when;
 	}
 	/* translators: 1: date, 2: Stripe, PayPal or another provider, 3: amount */
-	return sprintf( __( '%1$s, %2$s %3$s', 'checkmate-payments' ), $when, $name, (int) $row->paid_amount > 0 ? chkm_pay_money( (int) $row->paid_amount ) : '' );
+	$text = sprintf( __( '%1$s, %2$s %3$s', 'checkmate-payments' ), $when, $name, (int) $row->paid_amount > 0 ? chkm_pay_money( (int) $row->paid_amount ) : '' );
+	if ( 'partial' === ( $row->refund_state ?? '' ) && (int) $row->refunded_amount > 0 ) {
+		/* translators: 1: when and how it was paid, 2: amount refunded */
+		$text = sprintf( __( '%1$s (refunded %2$s)', 'checkmate-payments' ), $text, chkm_pay_money( (int) $row->refunded_amount ) );
+	}
+	return $text;
+}
+
+/**
+ * What happened to a payment that was refunded or charged back.
+ *
+ * @param object $row Payment row.
+ * @return string
+ */
+function chkm_pay_undone_text( $row ) {
+	switch ( (string) $row->refund_state ) {
+		case 'disputed':
+			return __( 'This payment is disputed: the card holder asked their bank to take it back.', 'checkmate-payments' );
+		case 'dispute_lost':
+			return __( 'This payment was charged back by the card holder\'s bank.', 'checkmate-payments' );
+	}
+	if ( (int) $row->refunded_amount > 0 ) {
+		/* translators: %s: amount refunded */
+		return sprintf( __( 'This payment was refunded: %s.', 'checkmate-payments' ), chkm_pay_money( (int) $row->refunded_amount ) );
+	}
+	return __( 'This payment was refunded.', 'checkmate-payments' );
 }
 
 add_action( 'chkm_registration_cell_paid', 'chkm_pay_registration_cell', 10, 3 );
@@ -493,8 +544,8 @@ add_action( 'chkm_registration_cell_paid', 'chkm_pay_registration_cell', 10, 3 )
  */
 function chkm_pay_registration_cell( $event, $reg, $manage ) {
 	$row  = chkm_pay_row( $reg );
-	$paid = $row && ! empty( $row->paid_at );
-	$when = $paid ? chkm_pay_paid_text( $row ) : '';
+	$paid = chkm_pay_is_paid( $reg );
+	$when = $paid ? chkm_pay_paid_text( $row ) : ( chkm_pay_was_undone( $row ) ? chkm_pay_undone_text( $row ) : '' );
 	if ( ! $manage || 'cancelled' === $reg->status ) {
 		echo esc_html( $when );
 		return;
@@ -514,6 +565,9 @@ function chkm_pay_registration_cell( $event, $reg, $manage ) {
 			<input type="checkbox" <?php checked( $paid ); ?> onchange="this.form.submit()">
 			<?php echo esc_html( $paid ? $when : __( 'Paid', 'checkmate-payments' ) ); ?>
 		</label>
+		<?php if ( ! $paid && '' !== $when ) : ?>
+			<br><span class="chkm-pay-refunded"><?php echo esc_html( $when ); ?></span>
+		<?php endif; ?>
 		<noscript><button type="submit" class="button button-small"><?php echo $paid ? esc_html__( 'Not paid', 'checkmate-payments' ) : esc_html__( 'Mark paid', 'checkmate-payments' ); ?></button></noscript>
 	</form>
 	<?php
@@ -588,6 +642,7 @@ add_filter( 'chkm_registration_csv_columns', 'chkm_pay_csv_columns' );
 function chkm_pay_csv_columns( $columns ) {
 	$columns['paid']        = __( 'Paid', 'checkmate-payments' );
 	$columns['paid_amount'] = __( 'Amount paid', 'checkmate-payments' );
+	$columns['refunded']    = __( 'Refunded', 'checkmate-payments' );
 	return $columns;
 }
 
@@ -602,12 +657,19 @@ add_filter( 'chkm_registration_csv_value', 'chkm_pay_csv_value', 10, 4 );
  * @return string
  */
 function chkm_pay_csv_value( $value, $key, $reg, $tz ) {
-	if ( 'paid' !== $key && 'paid_amount' !== $key ) {
+	if ( 'paid' !== $key && 'paid_amount' !== $key && 'refunded' !== $key ) {
 		return $value;
 	}
 	$row = chkm_pay_row( $reg );
 	if ( ! $row || empty( $row->paid_at ) ) {
 		return '';
+	}
+	if ( 'refunded' === $key ) {
+		$state = (string) $row->refund_state;
+		if ( 'disputed' === $state || 'dispute_lost' === $state ) {
+			return 'disputed' === $state ? __( 'Disputed', 'checkmate-payments' ) : __( 'Charged back', 'checkmate-payments' );
+		}
+		return (int) $row->refunded_amount > 0 ? chkm_pay_decimal( (int) $row->refunded_amount ) : '';
 	}
 	if ( 'paid' === $key ) {
 		return chkm_format_utc( $row->paid_at, $tz );
@@ -637,6 +699,26 @@ function chkm_pay_log_text( $text, $row, $d ) {
 		case 'registration_unpaid':
 			/* translators: %s: confirmation code */
 			return sprintf( __( 'Marked registration %s not paid.', 'checkmate-payments' ), $d['code'] ?? '' );
+		case 'registration_refunded':
+			$amount = chkm_pay_money( (int) ( $d['amount'] ?? 0 ) );
+			if ( ! empty( $d['full'] ) ) {
+				/* translators: 1: confirmation code, 2: payment provider, 3: amount */
+				return sprintf( __( 'Registration %1$s was refunded in full at %2$s (%3$s); it is not paid any more.', 'checkmate-payments' ), $d['code'] ?? '', $name, $amount );
+			}
+			/* translators: 1: confirmation code, 2: payment provider, 3: amount */
+			return sprintf( __( 'Registration %1$s was refunded in part at %2$s: %3$s.', 'checkmate-payments' ), $d['code'] ?? '', $name, $amount );
+		case 'registration_disputed':
+			/* translators: 1: confirmation code, 2: payment provider */
+			return sprintf( __( 'The payment for registration %1$s is disputed at %2$s; it is not paid until the dispute is won.', 'checkmate-payments' ), $d['code'] ?? '', $name );
+		case 'registration_dispute_lost':
+			/* translators: 1: confirmation code, 2: payment provider */
+			return sprintf( __( 'The payment for registration %1$s was charged back at %2$s; it is not paid any more.', 'checkmate-payments' ), $d['code'] ?? '', $name );
+		case 'registration_dispute_won':
+			/* translators: 1: confirmation code, 2: payment provider */
+			return sprintf( __( 'The dispute on registration %1$s was won at %2$s; it is paid again.', 'checkmate-payments' ), $d['code'] ?? '', $name );
+		case 'registration_refund_cleared':
+			/* translators: 1: confirmation code, 2: payment provider */
+			return sprintf( __( '%2$s no longer shows a refund for registration %1$s.', 'checkmate-payments' ), $d['code'] ?? '', $name );
 		case 'payment_failed':
 			/* translators: 1: payment provider, 2: confirmation code, 3: the provider's error */
 			return sprintf( __( '%1$s checkout for registration %2$s could not start: %3$s', 'checkmate-payments' ), $name, $d['code'] ?? '', $d['error'] ?? '' );
