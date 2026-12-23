@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: checkmate-checkin
-Stable tag: 0.1.0-beta.2
+Stable tag: 0.1.0-beta.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -63,6 +63,9 @@ You refund in the provider's own dashboard; CheckMate never sends money back. Th
 Registration keeps working without prices or Pay buttons. Your payment settings and paid records stay until you delete the add-on, which removes them.
 
 == Changelog ==
+
+= 0.1.0-beta.3 =
+* Fix: "update now" no longer stops with "The license server did not answer". When the license server or GitHub can't be reached, a licensed site installs the update it was already offered, still checked against its SHA-256.
 
 = 0.1.0-beta.2 =
 * Feature: refunds and chargebacks show up by themselves. A full refund or a chargeback marks the registration not paid and logs it; a part refund stays paid and shows the amount. Stripe and Mollie at once, PayPal, Square and Razorpay within a day.

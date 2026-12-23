@@ -1,10 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-beta.3 (2026-12-23)
+
+Updates install even when the license server doesn't answer.
 
 ### Fixed
 
-- **Updates no longer stop with "The license server did not answer".** When Cielo Cloud's license server or GitHub can't be reached at the moment you click **update now**, a licensed site installs the update it was already offered (up to a week old), still checked against its SHA-256. A license that was refused still gets no update. This also fixes updating on the site that runs the license server.
+- **Updates no longer stop with "The license server did not answer".** When Cielo Cloud's license server or GitHub can't be reached at the moment you click **update now**, a licensed site installs the update it was already offered (up to a week old), still checked against its SHA-256. A license that was refused still gets no update. This also fixes updating on the site that runs the license server. A site on beta.2 with this problem needs the `checkmate-payments.zip` below uploaded once under Plugins → Add New Plugin → Upload Plugin.
 
 ## 0.1.0-beta.2 (2026-12-22)
 
