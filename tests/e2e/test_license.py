@@ -59,6 +59,17 @@ def test_a_license_brings_updates():
     assert all(sorted(b) == ['domain', 'email', 'license_key', 'plugin', 'version'] for b in sent)
 
 
+def test_an_outage_does_not_stop_a_licensed_update():
+    first = [['activate', 'pat@example.com', 'PAY-GOOD'], ['update']]
+    r = drive(first + [['mode', {'down_all': 1}], ['download']])
+    if r['mode'] == 'unknown step':
+        pytest.skip('needs CheckMate\'s license-drive.php with the "mode" step')
+    assert r['download'] == 'pretend-zip'
+    # Without a license there was no download to fall back on, and none is given.
+    r = drive([['deactivate'], ['update'], ['mode', {'down_all': 1}], ['download']])
+    assert r['download'] == 'license_package'
+
+
 def test_a_checkmate_key_does_not_work_for_payments():
     r = drive([['activate', 'pat@example.com', 'CHKM-GOOD-1']])
     assert r['activate'] == 'license_wrong_plugin'

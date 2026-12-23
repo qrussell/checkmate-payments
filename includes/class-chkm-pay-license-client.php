@@ -4,7 +4,9 @@
  * CHKM_Pay_License_Client, text domain checkmate-payments). Source: the
  * private GitLab project lab/cielo-license-server, examples/license-client/
  * (main at 73a8e5d, which ships in server 1.4.0). Keep it otherwise unchanged
- * so a newer client can be copied over (see includes/license.php).
+ * so a newer client can be copied over (see includes/license.php). One change of
+ * our own to carry over: latest_or_last(), so an unreachable server doesn't stop
+ * an update.
  *
  * Original description: Cielo License Client: a drop-in license box and update checker for a plugin
  * whose licenses come from a Cielo License Server.
@@ -98,6 +100,14 @@ class CHKM_Pay_License_Client {
 
 	/** @var string plugin-folder/plugin-file.php */
 	protected $basename;
+
+	/**
+	 * Whether latest() got its answer: the license server gave a good one and the
+	 * host it points to did too. False during an outage, true for a refusal.
+	 *
+	 * @var bool
+	 */
+	protected $answered = false;
 
 	/**
 	 * @param array $args {
@@ -598,10 +608,12 @@ class CHKM_Pay_License_Client {
 	 *                    it), sha256 }
 	 */
 	public function latest( $fresh = false ) {
-		$data = $this->check( $fresh );
+		$this->answered = false;
+		$data           = $this->check( $fresh );
 		if ( ! is_array( $data ) || empty( $data['status'] ) ) {
 			return null;
 		}
+		$this->answered = true;
 		$release = array(
 			'version' => isset( $data['new_version'] ) ? sanitize_text_field( (string) $data['new_version'] ) : '',
 			'package' => '',
@@ -614,11 +626,46 @@ class CHKM_Pay_License_Client {
 			if ( $found && ( '' === $release['version'] || version_compare( $found['version'], $release['version'], '>=' ) ) ) {
 				$release = $found;
 			}
+			$this->answered = (bool) $found;
 		} elseif ( $may ) {
 			$release['package'] = esc_url_raw( $package, array( 'https', 'http' ) );
 			$release['sha256']  = isset( $data['package_sha256'] ) ? strtolower( (string) $data['package_sha256'] ) : '';
 		}
-		return '' === $release['version'] ? null : $release;
+		if ( '' === $release['version'] ) {
+			return null;
+		}
+		if ( $this->answered && '' !== $release['package'] ) {
+			set_transient( $this->offer_cache(), $release, WEEK_IN_SECONDS );
+		}
+		return $release;
+	}
+
+	/** Where the last allowed update is kept: apart for each license and domain, so it never outlives either. */
+	protected function offer_cache() {
+		return 'cls_client_offer_' . md5( $this->args['option'] . '|' . $this->get()['key'] . '|' . $this->site() );
+	}
+
+	/**
+	 * latest(), or during an outage the last update a signed answer allowed this
+	 * site (up to a week old, with its SHA-256). An outage is not a refusal: when
+	 * the server answers that this site may not update, that stands.
+	 *
+	 * Needed even when the server is up: WordPress puts a site in maintenance mode
+	 * (HTTP 503) before it downloads an active plugin's update, so a site that is
+	 * itself the license server can't ask itself at that moment.
+	 *
+	 * @param bool $fresh Ask again, as in latest().
+	 * @return array|null { version, package, sha256 }
+	 */
+	protected function latest_or_last( $fresh = false ) {
+		$release = $this->latest( $fresh );
+		if ( ! $this->answered ) {
+			$last = get_transient( $this->offer_cache() );
+			if ( is_array( $last ) && ! empty( $last['version'] ) && ! empty( $last['package'] ) && isset( $last['sha256'] ) ) {
+				return $last;
+			}
+		}
+		return $release;
 	}
 
 	/**
@@ -704,7 +751,7 @@ class CHKM_Pay_License_Client {
 		if ( ! is_object( $transient ) || empty( $transient->checked ) ) {
 			return $transient;
 		}
-		$release = $this->latest();
+		$release = $this->latest_or_last();
 		if ( ! $release ) {
 			return $transient;
 		}
@@ -728,7 +775,8 @@ class CHKM_Pay_License_Client {
 	 * Downloads this plugin's update from a fresh signed answer (and a fresh
 	 * look at the GitHub repo or host it points to) instead of the link saved
 	 * in WordPress's update list, and refuses a zip that does not match the
-	 * SHA-256 given for it.
+	 * SHA-256 given for it. When the server can't be reached, the last update it
+	 * allowed is used (see latest_or_last()).
 	 *
 	 * @param false|string|WP_Error $reply      Another filter's answer.
 	 * @param string                $package    The package WordPress would download.
@@ -740,10 +788,12 @@ class CHKM_Pay_License_Client {
 		if ( false !== $reply || ! is_array( $hook_extra ) || ! isset( $hook_extra['plugin'] ) || $this->basename !== $hook_extra['plugin'] ) {
 			return $reply;
 		}
-		$release = $this->latest( true );
+		$release = $this->latest_or_last( true );
 		if ( ! $release || '' === $release['package'] ) {
 			$license = $this->get();
-			if ( $this->is_active() ) {
+			if ( ! $this->answered ) {
+				$status = 'unreachable';
+			} elseif ( $this->is_active() ) {
 				$status = $this->includes( 'updates' ) ? 'unreachable' : 'no_updates';
 			} else {
 				$status = '' !== $license['key'] && '' !== $license['status'] ? $license['status'] : 'none';

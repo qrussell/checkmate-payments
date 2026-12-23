@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- **Updates no longer stop with "The license server did not answer".** When Cielo Cloud's license server or GitHub can't be reached at the moment you click **update now**, a licensed site installs the update it was already offered (up to a week old), still checked against its SHA-256. A license that was refused still gets no update. This also fixes updating on the site that runs the license server.
+
 ## 0.1.0-beta.2 (2026-12-22)
 
 Payments now notices refunds and chargebacks by itself, and the Plugins screen gets its Check for updates link.
