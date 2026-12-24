@@ -27,7 +27,7 @@ d.textContent='Card fields';cb(null,{requestPaymentMethod:function(c){c(null,{no
 
 
 def save_settings(admin, values):
-    page = admin.go('/wp-admin/admin.php?page=chkm-settings')
+    page = admin.go('/wp-admin/admin.php?page=chkm-settings#chkm-payments')
     form = page.locator('form.chkm-payment-settings')
     for name, value in values.items():
         form.locator('[name="%s"]' % name).fill(value)
@@ -77,7 +77,7 @@ def test_settings_show_every_provider_and_keep_secrets(visitor, fx, clean):
     page = save_settings(admin, values)
     assert page.locator('.chkm-pay-connected').count() == 7
     assert 'sk_test_fake' not in page.content(), 'secret keys are never shown again'
-    page = admin.go('/wp-admin/admin.php?page=chkm-settings')
+    page = admin.go('/wp-admin/admin.php?page=chkm-settings#chkm-addons')
     assert page.locator('#chkm-addons').count() == 1
     assert 'Active (version' in page.locator('table.chkm-addons').inner_text()
 

@@ -77,7 +77,7 @@ def test_a_checkmate_key_does_not_work_for_payments():
 
 def test_license_box_and_plugins_link(visitor):
     v = visitor('desktop', user='admin')
-    v.go('/wp-admin/admin.php?page=chkm-settings')
+    v.go('/wp-admin/admin.php?page=chkm-settings#chkm-pay-license')
     box = v.page.locator('#chkm_pay_license')
     assert box.is_visible()
     assert 'The add-on keeps working without one.' in v.text()
