@@ -14,6 +14,28 @@
   "unlicensed": "notify",
   "betas": "beta_sites",
   "plans": {
-    "paid": { "name": "Paid", "sites": 1, "includes": ["updates"], "woo_product_id": 0 }
+    "paid": {
+      "name": "Paid",
+      "sites": 1,
+      "includes": [
+        "updates"
+      ],
+      "woo_product_id": 0
+    }
+  },
+  "client": {
+    "servers": [
+      "https://cielocloud.org/wp-json/cielo-licenses/v1/"
+    ],
+    "public_keys": {
+      "ad7c779d16052891": "kv+yfLcH4J87JrApT/Ste+F0Pm9VWXchmKSSoe7lWWM="
+    },
+    "get_url": "https://checkmate.cielocloud.org/#payments",
+    "free_button": false,
+    "buy_button": false,
+    "local_mode": "full",
+    "premium_features": [],
+    "premium_off": "",
+    "closed_off": ""
   }
 }

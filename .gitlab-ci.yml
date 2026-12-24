@@ -89,6 +89,9 @@ e2e:
         sleep 1
       done
     - tests/e2e/setup-site.sh
+    # The license server's conformance check of the add-on's license files.
+    - git clone -q --depth 1 --branch v1.4.8 https://github.com/qrussell/cielo-license-server.git /tmp/cielo-license-server
+    - php /tmp/cielo-license-server/test-kit/check-files.php "$CI_PROJECT_DIR"
     - python3 -m pytest tests/e2e -q --junitxml=e2e-output/junit.xml
   artifacts:
     when: always

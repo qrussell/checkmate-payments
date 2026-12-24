@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- **Updates and the license now use Cielo Cloud's license SDK.** The add-on's own copy of the license code is replaced by the SDK that Cielo Cloud's license server hands out, the same one CheckMate and Cielo Cloud's other plugins use. A license you already activated stays active, and updates still come from GitHub, checked against their SHA-256. The store can now change the License box's buttons and wording, and later require signed release zips, without a release of the add-on. One thing works differently: when the license server or GitHub can't be reached at the moment you click **update now**, the update now waits until they answer again (beta.3 installed the update it was already offered). Updating on the site that runs the license server keeps working: the license server (1.4.8 and later) answers it directly. With the update check the add-on now also sends a short system report (WordPress, PHP, server and the active plugins and theme with their versions, no names or emails); choose **Send only the minimum** in the License box to send only the WordPress and PHP versions. The License box's own text is in English for now.
+
 ## 0.1.0-beta.3 (2026-12-23)
 
 Updates install even when the license server doesn't answer.
