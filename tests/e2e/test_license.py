@@ -62,14 +62,15 @@ def test_a_license_brings_updates():
                              ['domain', 'email', 'license_key', 'plugin', 'version']) for b in sent)
 
 
-def test_an_outage_holds_a_licensed_update_until_the_store_answers():
-    # The license SDK installs only what the store answers for now: while it is
-    # down an update waits, and nothing unchecked installs.
+def test_an_outage_does_not_stop_a_licensed_update():
+    # The license SDK (1.2.6 and later) goes by the store's last signed answer
+    # while the store doesn't answer, so the update it allowed still installs.
     first = [['activate', 'pat@example.com', 'PAY-GOOD'], ['update']]
     r = drive(first + [['mode', {'down_all': 1}], ['download']])
-    assert r['download'] in ('license_package', 'license_package_unchecked')
-    r = drive(first + [['mode', {'down_all': 1}], ['download'], ['mode', {}], ['download']])
     assert r['download'] == 'pretend-zip'
+    # Without a license nothing was allowed, and nothing is given.
+    r = drive([['deactivate'], ['update'], ['mode', {'down_all': 1}], ['download']])
+    assert r['download'] == 'license_package'
 
 
 def test_a_checkmate_key_does_not_work_for_payments():
