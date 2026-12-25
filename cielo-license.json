@@ -1,41 +1,53 @@
 {
-  "slug": "checkmate-payments",
-  "name": "CheckMate Payments",
-  "repo": "",
-  "free_from": "",
-  "free_until": "",
-  "free_expires": "",
-  "paid_expires": "",
-  "sites": 1,
-  "buy_url": "",
-  "woo_product_id": 0,
-  "updates_from": "github",
-  "updates_url": "",
-  "unlicensed": "notify",
-  "betas": "beta_sites",
-  "plans": {
-    "paid": {
-      "name": "Paid",
-      "sites": 1,
-      "includes": [
-        "updates"
-      ],
-      "woo_product_id": 0
-    }
-  },
-  "client": {
-    "servers": [
-      "https://cielocloud.org/wp-json/cielo-licenses/v1/"
-    ],
-    "public_keys": {
-      "ad7c779d16052891": "kv+yfLcH4J87JrApT/Ste+F0Pm9VWXchmKSSoe7lWWM="
+    "slug": "checkmate-payments",
+    "name": "CheckMate Payments",
+    "repo": "qrussell/checkmate-payments",
+    "free_from": "",
+    "free_until": "",
+    "free_expires": "",
+    "paid_expires": "",
+    "sites": 1,
+    "buy_url": "",
+    "woo_product_id": 0,
+    "price": "",
+    "updates_from": "github",
+    "updates_url": "",
+    "unlicensed": "notify",
+    "betas": "beta_sites",
+    "features": "full",
+    "free_features": [],
+    "trial_days": 0,
+    "grace_days": 0,
+    "ended": "same",
+    "addon_of": "",
+    "usage_terms": "",
+    "signed": "off",
+    "multisite": "network",
+    "plans": {
+        "free": {
+            "name": "Free",
+            "term": "",
+            "sites": 1,
+            "includes": [
+                "updates"
+            ],
+            "woo_product_id": 0,
+            "price": ""
+        }
     },
-    "get_url": "https://checkmate.cielocloud.org/#payments",
-    "free_button": false,
-    "buy_button": false,
-    "local_mode": "full",
-    "premium_features": [],
-    "premium_off": "",
-    "closed_off": ""
-  }
+    "client": {
+        "servers": [
+            "https://cielocloud.org/wp-json/cielo-licenses/v1/"
+        ],
+        "public_keys": {
+            "ad7c779d16052891": "kv+yfLcH4J87JrApT/Ste+F0Pm9VWXchmKSSoe7lWWM="
+        },
+        "get_url": "",
+        "free_button": false,
+        "buy_button": false,
+        "local_mode": "full",
+        "premium_features": [],
+        "premium_off": "",
+        "closed_off": ""
+    }
 }
