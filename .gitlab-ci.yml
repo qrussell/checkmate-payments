@@ -93,7 +93,7 @@ e2e:
     - git clone -q --depth 1 --branch v1.4.9 https://github.com/qrussell/cielo-license-server.git /tmp/cielo-license-server
     - php /tmp/cielo-license-server/test-kit/check-files.php "$CI_PROJECT_DIR"
     - tests/e2e/setup-site.sh
-    - python3 -m pytest tests/e2e -q --junitxml=e2e-output/junit.xml
+    - CLS_DIR=/tmp/cielo-license-server python3 -m pytest tests/e2e -q --junitxml=e2e-output/junit.xml
   artifacts:
     when: always
     paths:
