@@ -91,8 +91,9 @@ def test_free_during_the_beta_needs_no_typed_key():
     r = php("echo wp_json_encode( array( 'free' => $c->offers()['free'], 'button' => false !== strpos( box( $c ), 'value=\"get_free\"' ) ) );")
     assert r == {'free': False, 'button': False}
     # The store's signed answer turns the button on.
-    r = php("$c->check( true ); echo wp_json_encode( array( 'free' => $c->offers()['free'], 'button' => false !== strpos( box( $c ), 'value=\"get_free\"' ), 'active' => $c->is_active() ) );")
-    assert r == {'free': True, 'button': True, 'active': False}
+    r = php("$c->check( true ); $b = box( $c ); echo wp_json_encode( array( 'free' => $c->offers()['free'], 'button' => false !== strpos( $b, 'value=\"get_free\"' ), 'active' => $c->is_active(), 'email' => (bool) preg_match( '/name=\"claim_email\"[^>]*value=\"' . preg_quote( esc_attr( get_option( 'admin_email' ) ), '/' ) . '\"/', $b ), 'key' => false !== strpos( $b, 'name=\"license_key\"' ) ) );")
+    # The email is filled in with the site's email and can be changed; a key can still be typed.
+    assert r == {'free': True, 'button': True, 'active': False, 'email': True, 'key': True}
     # Get license: the store emails a confirm link.
     mail = os.path.join(E2E_DIR, 'mail.log')
     open(mail, 'w').close()
