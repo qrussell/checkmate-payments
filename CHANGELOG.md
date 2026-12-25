@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Improved
+
+- **A shorter Payments settings page.** Only the payment options you use show, each on its own line with **Connected**, **Link saved** or **Not finished**; click one to open its fields. The others wait under **Add a payment option**. Saved keys and links stay as they are.
+- **The license is easy to find.** It is now the first row of the Payments section, named **CheckMate Payments license**, and says whether it is active.
+
 ## 0.1.0-beta.3 (2026-12-23)
 
 Updates install even when the license server doesn't answer.
