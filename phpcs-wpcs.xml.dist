@@ -10,6 +10,8 @@
     <exclude-pattern>/vendor/*</exclude-pattern>
     <exclude-pattern>/tests/*</exclude-pattern>
     <exclude-pattern>/dist/*</exclude-pattern>
+    <!-- The license SDK is a copy of the license server's, never edited. -->
+    <exclude-pattern>/cielo-license/*</exclude-pattern>
     <arg name="extensions" value="php"/>
 
     <config name="minimum_wp_version" value="6.5"/>
