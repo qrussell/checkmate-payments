@@ -90,7 +90,7 @@ e2e:
       done
     # The license server's conformance check of the add-on's license files,
     # before the test site is built inside the project folder (e2e-output/).
-    - git clone -q --depth 1 --branch v1.4.9 https://github.com/qrussell/cielo-license-server.git /tmp/cielo-license-server
+    - git clone -q --depth 1 --branch v1.4.11 https://github.com/qrussell/cielo-license-server.git /tmp/cielo-license-server
     - php /tmp/cielo-license-server/test-kit/check-files.php "$CI_PROJECT_DIR"
     - tests/e2e/setup-site.sh
     - CLS_DIR=/tmp/cielo-license-server python3 -m pytest tests/e2e -q --junitxml=e2e-output/junit.xml
