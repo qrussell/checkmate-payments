@@ -369,7 +369,7 @@ function chkm_pay_activity_fields( $event ) {
 				<p class="description"><a href="<?php echo esc_url( admin_url( 'admin.php?page=chkm-settings#chkm-payments' ) ); ?>"><?php esc_html_e( 'Connect payment providers or set up giving buttons in Settings', 'checkmate-payments' ); ?></a></p>
 			<?php endif; ?>
 			<p><label for="chkm-price"><?php esc_html_e( 'Price per person', 'checkmate-payments' ); ?></label><br>
-			<input type="text" inputmode="decimal" id="chkm-price" name="chkm_pay_price" class="small-text" value="<?php echo esc_attr( $price ); ?>" placeholder="25.00"> <?php echo esc_html( chkm_pay_settings()['currency'] ); ?></p>
+			<input type="text" inputmode="decimal" id="chkm-price" name="chkm_pay_price" style="width: 9em;" value="<?php echo esc_attr( $price ); ?>" placeholder="25.00"> <?php echo esc_html( chkm_pay_settings()['currency'] ); ?></p>
 			<p class="description">
 				<?php
 				echo esc_html(
