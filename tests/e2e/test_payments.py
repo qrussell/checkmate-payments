@@ -128,6 +128,14 @@ def test_settings_fold_payment_options_away(visitor, fx, clean):
     assert page.locator('.chkm-pay-more #chkm-pay-option-stripe').count() == 1
 
 
+@pytest.mark.parametrize('kind', ['desktop', 'phone'])
+def test_price_box_shows_the_whole_price(visitor, fx, kind):
+    admin = visitor(kind, user='admin')
+    page = admin.go('/wp-admin/admin.php?page=chkm-events&action=edit&event=%d' % fx['dinner'])
+    page.fill('#chkm-price', '1000000.00')
+    assert page.locator('#chkm-price').evaluate('e => e.scrollWidth <= e.clientWidth')
+
+
 def pay_online(visitor, fx, provider, name, settings=None):
     """Set up a provider, register and pay $12.50 online with it."""
     admin = visitor('desktop', user='admin')
