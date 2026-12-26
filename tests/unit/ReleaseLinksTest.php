@@ -1,7 +1,8 @@
 <?php
 /**
  * Every release keeps the Plugins row's "Check for updates" link (Quentin,
- * 2026-12-22). bin/build-zip.sh runs the same check on the built zip.
+ * 2026-12-22). The license SDK draws it; bin/build-zip.sh runs the same
+ * check on the built zip.
  */
 
 use PHPUnit\Framework\TestCase;
@@ -19,9 +20,9 @@ class ReleaseLinksTest extends TestCase {
 			return false !== strpos( $link, '>Check for updates</a>' );
 		} ) );
 		$this->assertCount( 1, $links, 'The add-on\'s Plugins row must have one Check for updates link.' );
-		$this->assertStringContainsString( 'plugins.php?chkm_pay_check_for_updates=1', $links[0] );
-		$this->assertStringContainsString( '_wpnonce=chkm_pay_check_for_updates', $links[0] );
-		$this->assertContains( 'chkm_pay_handle_check_for_updates', $found['handler'], 'The link needs its admin_init handler.' );
-		$this->assertContains( 'chkm_pay_check_for_updates_notice', $found['notice'], 'The link needs its result notice.' );
+		$this->assertStringContainsString( 'admin-post.php?action=chkm_pay_license_updates', $links[0] );
+		$this->assertStringContainsString( '_wpnonce=chkm_pay_license_updates', $links[0] );
+		$this->assertContains( 'admin_post_chkm_pay_license_updates', $found['handler'], 'The link needs its admin-post handler.' );
+		$this->assertGreaterThan( 0, $found['notice'], 'The link needs its result notice.' );
 	}
 }

@@ -87,10 +87,21 @@ function chkm_pay_needs_checkmate() {
 	echo '<div class="notice notice-warning"><p>' . esc_html__( 'CheckMate Payments needs the CheckMate plugin. Install and activate CheckMate to use it.', 'checkmate-payments' ) . '</p></div>';
 }
 
-// License and updates: through Cielo Cloud's license server (includes/license.php),
-// which points at the GitHub releases of qrussell/checkmate-payments. Loaded
-// here, not on chkm_loaded, so updates work while CheckMate is off. Guarded so
-// a build without the license files still loads.
-if ( file_exists( CHKM_PAY_DIR . 'includes/license.php' ) ) {
+// License and updates: through Cielo Cloud's license server, by the Cielo
+// License SDK in cielo-license/ with the store's settings in cielo-license.json.
+// The server points at the GitHub releases of qrussell/checkmate-payments.
+// Registered here, not on chkm_loaded, so updates work while CheckMate is off.
+// The option keeps the name the add-on's own client used, so a saved license
+// stays. includes/license.php adds the add-on's text to the License box.
+// Guarded so a build without the license files still loads.
+if ( file_exists( CHKM_PAY_DIR . 'cielo-license/cielo-license.php' ) ) {
+	require_once CHKM_PAY_DIR . 'cielo-license/cielo-license.php';
+	cielo_license_register(
+		__FILE__,
+		array(
+			'option'       => 'chkm_pay_license',
+			'license_page' => false, // The License box is in the Payments section of CheckMate → Settings.
+		)
+	);
 	require_once CHKM_PAY_DIR . 'includes/license.php';
 }

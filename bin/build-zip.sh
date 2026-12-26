@@ -37,15 +37,19 @@ STAGE="dist/stage/$SLUG"
 mkdir -p "$STAGE"
 
 # Everything WordPress needs at runtime, and nothing else (no tests/, docs/, vendor/).
-cp "$SLUG.php" uninstall.php readme.txt LICENSE "$STAGE/"
-cp -R includes "$STAGE/"
+# cielo-license/ (the license SDK) and cielo-license.json (the store's settings
+# for it) go in too: without them the add-on gets no updates.
+cp "$SLUG.php" uninstall.php readme.txt LICENSE cielo-license.json "$STAGE/"
+cp -R includes cielo-license "$STAGE/"
 [ -d languages ] && cp -R languages "$STAGE/"
 
-# Every release keeps the Plugins row's "Check for updates" link. Without PHP
-# (GitLab's build job) the source is checked; with it, the link is drawn.
-if ! grep -q "'plugin_row_meta', 'chkm_pay_check_for_updates_link'" "$STAGE/includes/license.php" 2>/dev/null \
-    || ! grep -q "Check for updates" "$STAGE/includes/license.php"; then
-    echo "The zip would ship without the Plugins row's Check for updates link (includes/license.php)" >&2
+# Every release keeps the Plugins row's "Check for updates" link, which the
+# license SDK draws. Without PHP (GitLab's build job) the files are checked;
+# with it, the link is drawn.
+if ! grep -q "cielo_license_register" "$STAGE/$SLUG.php" \
+    || ! grep -q "'plugin_row_meta'" "$STAGE/cielo-license/class-cielo-license-client.php" 2>/dev/null \
+    || ! grep -q "Check for updates" "$STAGE/cielo-license/class-cielo-license-client.php"; then
+    echo "The zip would ship without the Plugins row's Check for updates link (cielo-license/)" >&2
     exit 1
 fi
 if command -v php > /dev/null; then

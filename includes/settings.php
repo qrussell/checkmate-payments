@@ -147,7 +147,8 @@ function chkm_pay_render_settings() {
 
 /** The add-on's license, folded, with its state on the closed row. */
 function chkm_pay_render_license_row() {
-	if ( ! function_exists( 'chkm_pay_render_license_box' ) || ! current_user_can( 'manage_options' ) ) {
+	// No client: a build without the license files or the store's settings.
+	if ( ! function_exists( 'chkm_pay_license_client' ) || ! chkm_pay_license_client() || ! current_user_can( 'manage_options' ) ) {
 		return;
 	}
 	$active = chkm_pay_license_is_active();
@@ -161,7 +162,7 @@ function chkm_pay_render_license_row() {
 			<?php if ( $active ) : ?>
 				<span class="chkm-pay-badge chkm-pay-connected"><?php esc_html_e( 'Active', 'checkmate-payments' ); ?></span>
 			<?php else : ?>
-				<span class="chkm-pay-badge chkm-pay-unfinished"><?php esc_html_e( 'Not active: add your key for updates', 'checkmate-payments' ); ?></span>
+				<span class="chkm-pay-badge chkm-pay-unfinished"><?php esc_html_e( 'Not active: needed for updates', 'checkmate-payments' ); ?></span>
 			<?php endif; ?>
 		</summary>
 		<div class="chkm-pay-box-body"><?php chkm_pay_render_license_box(); ?></div>

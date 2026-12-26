@@ -88,8 +88,12 @@ e2e:
         php -r 'exit(@mysqli_connect("db", "wp", "wp", "wp_tests") ? 0 : 1);' && break
         sleep 1
       done
+    # The license server's conformance check of the add-on's license files,
+    # before the test site is built inside the project folder (e2e-output/).
+    - git clone -q --depth 1 --branch v1.4.11 https://github.com/qrussell/cielo-license-server.git /tmp/cielo-license-server
+    - php /tmp/cielo-license-server/test-kit/check-files.php "$CI_PROJECT_DIR"
     - tests/e2e/setup-site.sh
-    - python3 -m pytest tests/e2e -q --junitxml=e2e-output/junit.xml
+    - CLS_DIR=/tmp/cielo-license-server python3 -m pytest tests/e2e -q --junitxml=e2e-output/junit.xml
   artifacts:
     when: always
     paths:

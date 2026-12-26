@@ -56,16 +56,19 @@ def test_a_license_brings_updates():
     assert r['download'] == 'pretend-zip'
     sent = [c['body'] for c in calls() if c['host'] != 'github']
     assert all(b['plugin'] == 'checkmate-payments' for b in sent)
-    assert all(sorted(b) == ['domain', 'email', 'license_key', 'plugin', 'version'] for b in sent)
+    # The license, this site's domain, the plugin and its version, the license
+    # SDK's version and a system report with the update check.
+    assert all(sorted(b) in (['domain', 'email', 'license_key', 'plugin', 'report', 'sdk', 'version'],
+                             ['domain', 'email', 'license_key', 'plugin', 'version']) for b in sent)
 
 
 def test_an_outage_does_not_stop_a_licensed_update():
+    # The license SDK (1.2.6 and later) goes by the store's last signed answer
+    # while the store doesn't answer, so the update it allowed still installs.
     first = [['activate', 'pat@example.com', 'PAY-GOOD'], ['update']]
     r = drive(first + [['mode', {'down_all': 1}], ['download']])
-    if r['mode'] == 'unknown step':
-        pytest.skip('needs CheckMate\'s license-drive.php with the "mode" step')
     assert r['download'] == 'pretend-zip'
-    # Without a license there was no download to fall back on, and none is given.
+    # Without a license nothing was allowed, and nothing is given.
     r = drive([['deactivate'], ['update'], ['mode', {'down_all': 1}], ['download']])
     assert r['download'] == 'license_package'
 
@@ -104,17 +107,17 @@ def test_check_for_updates_link(visitor):
     # Without a license the new version shows, with why it can't be installed.
     link.click()
     v.page.wait_for_load_state()
-    assert 'chkm_pay_update_check=notactive' in v.page.url
-    assert 'CheckMate Payments 9.9.9 is available.' in v.text()
+    assert 'cls_updates=chkm_pay_license%3Alocked' in v.page.url
+    assert 'CheckMate Payments 9.9.9 is available, but this site needs a license' in v.text()
     # With a license that brings updates, it can be installed.
     drive([['activate', 'pat@example.com', 'PAY-GOOD']])
     v.go('/wp-admin/plugins.php')
     v.page.locator('tr[data-plugin="checkmate-payments/checkmate-payments.php"] a', has_text='Check for updates').click()
     v.page.wait_for_load_state()
-    assert 'chkm_pay_update_check=update' in v.page.url
+    assert 'cls_updates=chkm_pay_license%3Anew' in v.page.url
 
 
 def test_check_for_updates_needs_update_rights(visitor):
     v = visitor('desktop', user='jordan')
-    v.go('/wp-admin/plugins.php?chkm_pay_check_for_updates=1')
+    v.go('/wp-admin/admin-post.php?action=chkm_pay_license_updates')
     assert 'not allowed' in v.text()

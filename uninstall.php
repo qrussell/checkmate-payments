@@ -11,12 +11,9 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 }
 
 // License: free it on the license server so it can be used on another site.
-if ( file_exists( __DIR__ . '/includes/license.php' ) ) {
-	if ( ! defined( 'CHKM_PAY_FILE' ) ) {
-		define( 'CHKM_PAY_FILE', __DIR__ . '/checkmate-payments.php' );
-	}
-	require_once __DIR__ . '/includes/license.php';
-	chkm_pay_license_client()->deactivate();
+if ( file_exists( __DIR__ . '/cielo-license/cielo-license.php' ) ) {
+	require_once __DIR__ . '/cielo-license/cielo-license.php';
+	cielo_license_uninstall( 'checkmate-payments' );
 }
 delete_option( 'chkm_pay_license' );
 wp_clear_scheduled_hook( 'chkm_pay_refund_check' );
