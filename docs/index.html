@@ -499,7 +499,7 @@ html.cp-js .cp-reveal.cp-in{opacity:1;transform:none}
         <h3>How it plugs in</h3>
         <p>Only through CheckMate's add-on API: it registers on <code>chkm_loaded</code>, adds its fields with <code>chkm_activity_registration_fields</code>, saves them on <code>chkm_activity_saved</code> and adds the Pay box with <code>chkm_registration_status_extras</code>.</p>
         <h3>REST endpoints</h3>
-        <p>Two webhooks, for the providers that call back: <code>checkmate-payments/v1/stripe</code> (event <code>checkout.session.completed</code>) and <code>checkmate-payments/v1/mollie</code>.</p>
+        <p>Two webhooks, for the providers that call back: <code>checkmate-payments/v1/stripe</code> (events <code>checkout.session.completed</code>, <code>charge.refunded</code>, <code>charge.dispute.created</code> and <code>charge.dispute.closed</code>) and <code>checkmate-payments/v1/mollie</code>.</p>
         <p><a href="https://github.com/qrussell/checkmate-payments#readme" target="_top">Read the README on GitHub</a></p>
       </div>
     </div>
@@ -509,7 +509,7 @@ html.cp-js .cp-reveal.cp-in{opacity:1;transform:none}
 <section id="privacy">
   <div class="cp-wrap">
     <h2>What leaves your site, and what stays</h2>
-    <p class="cp-lead">Nothing is sent until someone presses Pay with a provider you connected. There is no tracking and no service of ours in between.</p>
+    <p class="cp-lead">Apart from the update check, nothing is sent until someone presses Pay with a provider you connected. There is no tracking, and no service of ours between you and your provider.</p>
     <div class="cp-scroll" tabindex="0" role="region" aria-label="Data table">
       <table class="cp-table">
         <thead><tr><th scope="col">What</th><th scope="col">Details</th></tr></thead>
@@ -518,7 +518,7 @@ html.cp-js .cp-reveal.cp-in{opacity:1;transform:none}
           <tr><th scope="row">Card numbers</th><td>Never reach your site: people pay on the provider's page, or in Braintree's own secure fields loaded from Braintree.</td></tr>
           <tr><th scope="row">Giving pages and links</th><td>Open your page in a new tab. Only what you put in the link (such as <span class="cp-inline">{amount}</span> and <span class="cp-inline">{code}</span>) goes with it.</td></tr>
           <tr><th scope="row">Stored on your site</th><td>Tables <span class="cp-inline">wp_chkm_pay_activities</span> and <span class="cp-inline">wp_chkm_pay_registrations</span>, and the option <span class="cp-inline">chkm_pay_settings</span> with your keys.</td></tr>
-          <tr><th scope="row">Updates</th><td>Checked against this add-on's GitHub releases, like CheckMate.</td></tr>
+          <tr><th scope="row">Updates</th><td>WordPress's update check asks Cielo Cloud's license server, at most every 12 hours, whether there is a new version: your site's domain, the add-on and its version, and your license email and key once saved. The next preview adds a short technical report (server, WordPress and PHP versions, active plugins), which you can turn down. The new version is then downloaded from GitHub and checked against its SHA-256. Never anything about your people, registrations or payments.</td></tr>
           <tr><th scope="row">Deactivate or delete</th><td>Deactivating keeps your settings and paid records. Deleting the add-on removes its tables, settings and cached data.</td></tr>
         </tbody>
       </table>
@@ -533,8 +533,8 @@ html.cp-js .cp-reveal.cp-in{opacity:1;transform:none}
       <details class="cp-card"><summary>Do I need an online provider?</summary><p>No. A payment link or a Tithe.ly or Pushpay giving page works with no provider keys; staff tick Paid on each registration.</p></details>
       <details class="cp-card"><summary>How do refunds work?</summary><p>You refund in the provider's own dashboard; CheckMate never sends money back. The add-on notices refunds and chargebacks by itself: Stripe (through its webhook) and Mollie at once, PayPal, Square and Razorpay within a day. A full refund or a chargeback marks the registration not paid and logs it; a part refund stays paid and shows the amount. With Authorize.net, Braintree, giving buttons and payment links, staff untick Paid.</p></details>
       <details class="cp-card"><summary>When is a registration marked paid?</summary><p>Only when the full amount due has been paid. If a provider is disconnected later, the activity falls back to a payment link.</p></details>
-      <details class="cp-card"><summary>Does it cost anything?</summary><p>The add-on is GPL v2 or later. Your payment provider charges its own fees.</p></details>
-      <details class="cp-card"><summary>Where is the rest of the help?</summary><p>Everything about activities, registration and workspaces is in the <a href="https://checkmate.cielocloud.org/guide/" target="_top">CheckMate help guide</a>.</p></details>
+      <details class="cp-card"><summary>Does it cost anything?</summary><p>The add-on is GPL v2 or later, and everything in it works without a license. A license from Cielo Cloud brings updates to your Plugins screen; without one you still see that a new version exists. Your payment provider charges its own fees.</p></details>
+      <details class="cp-card"><summary>Where is the rest of the help?</summary><p>The CheckMate help guide has a full part on <a href="https://checkmate.cielocloud.org/guide/#payments" target="_top">taking payments</a>: every setting, each provider's keys, testing, refunds and troubleshooting. Activities, registration and workspaces are in the <a href="https://checkmate.cielocloud.org/guide/" target="_top">rest of the guide</a>. It follows the newest code, so the Payments settings page it shows arrives with the next preview.</p></details>
     </div>
   </div>
 </section>
@@ -557,7 +557,7 @@ html.cp-js .cp-reveal.cp-in{opacity:1;transform:none}
       </div>
       <div class="cp-card">
         <h3>Updates and previews</h3>
-        <p class="cp-note">Updates arrive in Dashboard → Updates from the GitHub releases, like CheckMate's. This is a preview release: try it with each provider's sandbox or test mode before you take real payments.</p>
+        <p class="cp-note">With a license from Cielo Cloud, updates arrive in Dashboard → Updates; without one you see that a new version exists. <strong>Check for updates</strong> on the Plugins screen asks right away. This is a preview release: try it with each provider's sandbox or test mode before you take real payments.</p>
         <div class="cp-code" style="margin-top:14px">
           <button class="cp-copy" type="button" data-copy="cp-wpcli">Copy</button>
 <pre id="cp-wpcli">wp plugin install checkmate-payments.zip --activate</pre>
