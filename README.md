@@ -7,6 +7,7 @@ Website: **[payments.checkmate.cielocloud.org](https://payments.checkmate.cieloc
 - **Online providers** that mark registrations paid by themselves: Stripe, PayPal, Square, Authorize.net, Braintree, Mollie and Razorpay.
 - **Tithe.ly and Pushpay giving buttons**: a configurable link and button text, set once in Settings.
 - **Payment links** to any other page, with `{amount}` and `{code}` filled in.
+- **Refunds and chargebacks** noticed by themselves for Stripe, Mollie, PayPal, Square and Razorpay.
 - A **Paid** tick, a Not paid yet count, Pay links in confirmation emails, Paid and Amount paid columns in the CSV.
 
 People always pay on the provider's own page or secure fields: card numbers never reach the site.
@@ -21,7 +22,7 @@ The full walk-through, with every setting and the CheckMate settings it depends 
 
 | Provider | Where to find the keys | Paid is confirmed by |
 |---|---|---|
-| Stripe | Dashboard → Developers → API keys; webhook signing secret for `…/wp-json/checkmate-payments/v1/stripe` (event `checkout.session.completed`) | Webhook, and a check when the person comes back |
+| Stripe | Dashboard → Developers → API keys; webhook signing secret for `…/wp-json/checkmate-payments/v1/stripe` (events `checkout.session.completed`, `charge.refunded`, `charge.dispute.created` and `charge.dispute.closed`) | Webhook, and a check when the person comes back |
 | PayPal | developer.paypal.com → Apps & Credentials (client ID and secret) | Capture when the person comes back |
 | Square | Developer Console → Credentials (access token) and Locations (location ID) | The order's payments when the person comes back |
 | Authorize.net | Merchant Interface → Account → Settings → API Credentials & Keys; turn on Transaction Details API | Its unsettled transactions list, by invoice number |
@@ -30,6 +31,10 @@ The full walk-through, with every setting and the CheckMate settings it depends 
 | Razorpay | Dashboard → Account & Settings → API keys | The payment link's status on return |
 
 Tithe.ly and Pushpay have no public payments API, so their registrations are ticked Paid by staff.
+
+## Updates and the license
+
+The add-on works fully without a license. A license from Cielo Cloud (**CheckMate → Settings → Payments**) brings updates; without one, the Plugins screen still says when a new version exists. What is sent is listed under External services in [readme.txt](readme.txt).
 
 ## How it plugs into CheckMate
 

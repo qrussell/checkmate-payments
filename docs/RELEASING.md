@@ -13,7 +13,7 @@ Every release must keep the **Check for updates** link on the add-on's Plugins r
 
 On merge requests and `main`, GitLab also runs the checks: PHP syntax on 7.4 and 8.3, the PHPUnit tests, the blocking PHPCS rules in `phpcs.xml.dist`, and a full WordPress Coding Standards report that is allowed to fail. The GitHub workflow runs the same checks on the tag before it releases.
 
-The plugin's updater (plugin-update-checker, in `checkmate-payments.php`) reads the latest GitHub release and installs its `checkmate-payments.zip` asset.
+Updates go through Cielo Cloud's license server, by the license SDK in `cielo-license/` (copied unchanged, never edited here) with the store's settings in `cielo-license.json`; both must be in the zip. The server points licensed sites at this repo's GitHub releases, where the plugin downloads the first asset, `checkmate-payments.zip`, and checks it against GitHub's SHA-256.
 
 ## Cutting a release
 
@@ -46,7 +46,7 @@ All code changes for the release must already be merged. Do the bump in a `relea
 
 The build fails if the tag doesn't match the `Version:` header, `CHKM_PAY_VERSION` or the `Stable tag`.
 
-5. Once both release pages show the zip, nothing else needs updating: CheckMate's **Settings → Add-ons** links to `https://github.com/qrussell/checkmate-payments/releases/latest`.
+5. Once both release pages show the zip, update the website (see [Website](#website)), including its words about anything the release changed. CheckMate's **Settings → Add-ons** links to `https://github.com/qrussell/checkmate-payments/releases/latest`.
 
 To build a zip locally, run `bin/build-zip.sh`. To run the checks: `composer install`, then `composer test`, `composer lint` and `composer lint:wpcs`. The browser tests need a CheckMate checkout beside this one; see `tests/e2e/README.md`.
 
@@ -92,6 +92,6 @@ The add-on uses only the hooks listed in CheckMate's `docs/ADDON-API.md` (add-on
 
 The website is `docs/index.html` (with `docs/assets/` and `docs/CNAME`), served by GitHub Pages from `main` at https://payments.checkmate.cielocloud.org/. Everything in `docs/` is public, this file included, and none of it goes into the plugin ZIP.
 
-- After a release is tagged and its download works, open a separate MR that changes `data-version` on `<html>` and the `js-version` texts to the new version. `tests/unit/WebsiteTest.php` fails if the page shows a version ahead of the plugin, or if its WordPress, PHP or CheckMate requirements differ from the plugin header and readme.
+- After a release is tagged and its download works, open a separate MR that changes `data-version` on `<html>` and the `js-version` texts to the new version, and the **Updates** row under what leaves your site and the guide note in the questions if they still say "next preview". `tests/unit/WebsiteTest.php` fails if the page shows a version ahead of the plugin, or if its WordPress, PHP or CheckMate requirements differ from the plugin header and readme.
 - Keep links to the CheckMate website (https://checkmate.cielocloud.org/) pointing at sections that exist there (`#features`, `#install`, `guide/`).
 - One-time setup: on GitHub, **Settings → Pages → Deploy from a branch → `main` / `/docs`**, custom domain `payments.checkmate.cielocloud.org`, then **Enforce HTTPS** once the DNS check passes. DNS: `CNAME payments.checkmate → qrussell.github.io`.

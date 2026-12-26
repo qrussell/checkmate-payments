@@ -46,7 +46,7 @@ Needs CheckMate 0.1.0-beta.22 or later (the add-on API).
 2. Upload `checkmate-payments.zip` in Plugins → Add New → Upload Plugin, then activate it.
 3. Go to CheckMate → Settings → Payments.
 
-Updates come from the GitHub releases, like CheckMate's.
+Updates come through Cielo Cloud's license server from the GitHub releases, and need a license. Without one, everything keeps working and you see when a new version exists.
 
 == Frequently Asked Questions ==
 
