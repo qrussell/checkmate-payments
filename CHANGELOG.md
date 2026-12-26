@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Improved
+
+- **A shorter Payments settings page.** Only the payment options you use show, each on its own line with **Connected**, **Link saved** or **Not finished**; click one to open its fields. The others wait under **Add a payment option**. Saved keys and links stay as they are.
+- **The license is easy to find.** It is now the first row of the Payments section, named **CheckMate Payments license**, and says whether it is active.
+
 ### Changed
 
 - **Updates and the license now use Cielo Cloud's license SDK.** The add-on's own copy of the license code is replaced by the SDK that Cielo Cloud's license server hands out, the same one CheckMate and Cielo Cloud's other plugins use. A license you already activated stays active, and updates still come from GitHub, checked against their SHA-256. The store can now change the License box's buttons and wording, and later require signed release zips, without a release of the add-on, and when an update is held back the Plugins screen says why. An update the store allowed still installs when the license server can't be reached (for up to 30 days), and updating on the site that runs the license server keeps working. If GitHub itself can't be reached, the update waits until it can. With the update check the add-on now also sends a short system report (WordPress, PHP, server and the active plugins and theme with their versions, no names or emails); choose **Send only the minimum** in the License box to send only the WordPress and PHP versions. The License box's own text is in English for now. **Check for updates** only says the add-on is up to date when the license server actually knows that; otherwise it says why it can't tell.

@@ -41,7 +41,7 @@ function chkm_pay_license_is_active() {
 	return $client && $client->is_active();
 }
 
-/** The License box, at the end of the Payments section of CheckMate → Settings. */
+/** The License box, in the first row of the Payments section of CheckMate → Settings. */
 function chkm_pay_render_license_box() {
 	$client = chkm_pay_license_client();
 	if ( ! $client || ! current_user_can( 'manage_options' ) ) {

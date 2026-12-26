@@ -84,6 +84,8 @@ def test_license_box_and_plugins_link(visitor):
     box = v.page.locator('#chkm_pay_license')
     assert box.is_visible()
     assert 'The add-on keeps working without one.' in v.text()
+    row = v.page.locator('.chkm-pay-license-row > summary')
+    assert 'CheckMate Payments license' in row.inner_text() and 'Not active' in row.inner_text()
     assert box.get_by_role('button', name='Get license').count() == 0  # Paid licenses only.
     assert box.get_by_role('button', name='Activate').is_visible()
     v.go('/wp-admin/plugins.php')
@@ -92,6 +94,9 @@ def test_license_box_and_plugins_link(visitor):
     drive([['activate', 'pat@example.com', 'PAY-GOOD']])
     v.go('/wp-admin/plugins.php')
     assert v.page.locator(row, has_text='Add license for updates').count() == 0
+    v.go('/wp-admin/admin.php?page=chkm-settings#chkm-payments')
+    assert not box.is_visible(), 'the license stays folded until opened'
+    assert 'Active' in v.page.locator('.chkm-pay-license-row > summary').inner_text()
 
 
 def test_check_for_updates_link(visitor):

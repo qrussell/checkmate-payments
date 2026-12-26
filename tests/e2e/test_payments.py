@@ -26,10 +26,17 @@ FAKE_DROPIN = """window.braintree={dropin:{create:function(o,cb){var d=document.
 d.textContent='Card fields';cb(null,{requestPaymentMethod:function(c){c(null,{nonce:'fake-valid-nonce'})}})}}};"""
 
 
+def open_option(page, key):
+    """Open a payment option's box, and the box of unused options around it."""
+    page.locator('#chkm-pay-option-%s' % key).evaluate(
+        "d => { for (let e = d; e; e = e.parentElement.closest('details')) e.open = true }")
+
+
 def save_settings(admin, values):
     page = admin.go('/wp-admin/admin.php?page=chkm-settings#chkm-payments')
     form = page.locator('form.chkm-payment-settings')
     for name, value in values.items():
+        open_option(page, name.split('_')[0])
         form.locator('[name="%s"]' % name).fill(value)
     admin.submit(form.get_by_role('button', name='Save payment settings'))
     assert 'Payment settings saved.' in page.content()
@@ -77,9 +84,48 @@ def test_settings_show_every_provider_and_keep_secrets(visitor, fx, clean):
     page = save_settings(admin, values)
     assert page.locator('.chkm-pay-connected').count() == 7
     assert 'sk_test_fake' not in page.content(), 'secret keys are never shown again'
+    assert page.locator('.chkm-pay-more #chkm-pay-option-tithely').count() == 1, 'only the unused options are left to add'
+    assert page.locator('.chkm-pay-more .chkm-pay-box').count() == 2
     page = admin.go('/wp-admin/admin.php?page=chkm-settings#chkm-addons')
     assert page.locator('#chkm-addons').count() == 1
     assert 'Active (version' in page.locator('table.chkm-addons').inner_text()
+
+
+def test_settings_fold_payment_options_away(visitor, fx, clean):
+    """Only the options in use show; the others wait in one closed box, and
+    saving with every box closed keeps what was saved."""
+    admin = visitor('desktop', user='admin')
+    page = admin.go('/wp-admin/admin.php?page=chkm-settings#chkm-payments')
+    more = page.locator('.chkm-pay-more')
+    assert more.evaluate('d => d.open'), 'nothing is set up yet: the choices show'
+    assert more.locator('.chkm-pay-box').count() == 9
+    assert not page.locator('[name=stripe_secret]').is_visible()
+    more.locator('summary', has_text='Stripe').last.click()
+    assert page.locator('[name=stripe_secret]').is_visible()
+
+    save_settings(admin, {'stripe_secret': 'sk_test_fake', 'tithely_url': 'https://give.example/c', 'tithely_label': 'Give now'})
+    assert page.locator('.chkm-payment-settings > details.chkm-pay-box summary').first.is_visible()
+    assert page.locator('.chkm-payment-settings > .chkm-pay-box:not(.chkm-pay-more)').count() == 2
+    assert not more.evaluate('d => d.open')
+    assert not page.locator('#chkm-pay-option-paypal').is_visible()
+    assert not page.locator('[name=stripe_secret]').is_visible(), 'a finished option stays closed'
+    assert 'Connected' in page.locator('#chkm-pay-option-stripe summary').inner_text()
+
+    before = sql("SELECT option_value FROM wp_options WHERE option_name = 'chkm_pay_settings'")
+    admin.submit(page.get_by_role('button', name='Save payment settings'))
+    assert sql("SELECT option_value FROM wp_options WHERE option_name = 'chkm_pay_settings'") == before
+
+    # Half set up: shown with the ones in use, open, and marked.
+    page = save_settings(admin, {'paypal_id': 'fake-client'})
+    paypal = page.locator('.chkm-payment-settings > #chkm-pay-option-paypal')
+    assert 'Not finished' in paypal.locator('summary').inner_text()
+    assert page.locator('[name=paypal_secret]').is_visible()
+
+    # Removing the key puts the option back with the unused ones.
+    open_option(page, 'stripe')
+    page.locator('[name=forget_stripe_secret]').check()
+    admin.submit(page.get_by_role('button', name='Save payment settings'))
+    assert page.locator('.chkm-pay-more #chkm-pay-option-stripe').count() == 1
 
 
 def pay_online(visitor, fx, provider, name, settings=None):

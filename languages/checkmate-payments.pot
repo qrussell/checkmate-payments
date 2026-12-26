@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-24T02:54:36+00:00\n"
+"POT-Creation-Date: 2026-12-26T05:56:42+00:00\n"
 "Project-Id-Version: CheckMate Payments 0.1.0-beta.3\n"
 "Report-Msgid-Bugs-To: https://github.com/qrussell/checkmate-payments/issues\n"
 "X-Domain: checkmate-payments\n"
@@ -323,7 +323,7 @@ msgstr ""
 
 #. translators: %s: Tithe.ly or Pushpay
 #: includes/payments.php:82
-#: includes/settings.php:49
+#: includes/settings.php:236
 #, php-format
 msgid "Give with %s"
 msgstr ""
@@ -530,52 +530,88 @@ msgstr ""
 msgid "Changed the payment settings."
 msgstr ""
 
-#: includes/settings.php:19
+#: includes/settings.php:100
 msgid "Payments"
 msgstr ""
 
-#: includes/settings.php:20
+#: includes/settings.php:101
 msgid "From the CheckMate Payments add-on. Each paid activity then chooses how people pay: a link to any payment page, your Tithe.ly or Pushpay giving page, or a provider connected here, which marks registrations paid by itself. People pay on the provider's own secure page or fields: card numbers never reach this site. Refunds are made in the provider's dashboard."
 msgstr ""
 
-#: includes/settings.php:22
+#: includes/settings.php:103
 msgid "Payment settings saved."
 msgstr ""
 
-#: includes/settings.php:29
+#: includes/settings.php:111
 msgid "Currency"
 msgstr ""
 
-#: includes/settings.php:45
+#: includes/settings.php:120
+msgid "Your payment options"
+msgstr ""
+
+#: includes/settings.php:130
+msgid "Add a payment option"
+msgstr ""
+
+#: includes/settings.php:134
+msgid "Open the ones you use, fill them in and save. Most sites need only one or two."
+msgstr ""
+
+#: includes/settings.php:143
+msgid "Save payment settings"
+msgstr ""
+
+#: includes/settings.php:161
+msgid "CheckMate Payments license"
+msgstr ""
+
+#: includes/settings.php:163
+msgid "Active"
+msgstr ""
+
+#: includes/settings.php:165
+msgid "Not active: needed for updates"
+msgstr ""
+
+#: includes/settings.php:202
+msgid "Link saved"
+msgstr ""
+
+#: includes/settings.php:202
+msgid "Connected"
+msgstr ""
+
+#: includes/settings.php:204
+msgid "Not finished"
+msgstr ""
+
+#: includes/settings.php:207
+msgid "Sandbox"
+msgstr ""
+
+#: includes/settings.php:232
 msgid "Giving page link"
 msgstr ""
 
-#: includes/settings.php:47
+#: includes/settings.php:234
 msgid "Button text"
 msgstr ""
 
 #. translators: %s: Tithe.ly or Pushpay
-#: includes/settings.php:55
+#: includes/settings.php:242
 #, php-format
 msgid "Your %s giving page, for a Pay button on paid activities that choose it. Add {amount} or {code} where the page takes an amount or a note, and they are filled in for each registration. Staff tick Paid once the gift comes in."
 msgstr ""
 
-#: includes/settings.php:69
-msgid "Connected"
-msgstr ""
-
-#: includes/settings.php:83
+#: includes/settings.php:270
 msgid "Saved. Type to replace it."
 msgstr ""
 
-#: includes/settings.php:85
+#: includes/settings.php:272
 msgid "Remove"
 msgstr ""
 
-#: includes/settings.php:99
-msgid "Save payment settings"
-msgstr ""
-
-#: includes/settings.php:147
+#: includes/settings.php:325
 msgid "You do not have permission to do that."
 msgstr ""
